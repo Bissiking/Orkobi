@@ -35,6 +35,12 @@ export class ModuleManager {
     @Inject(CapabilityRegistry) private readonly capabilities: CapabilityRegistry,
   ) {}
 
+  /** All execution formats share the same identity/permission namespace. */
+  async assertAvailableId(repo: PlatformTransaction, id: string): Promise<void> {
+    if (officialModules.some((module) => module.id === id) || (await repo.module(id)))
+      throw new ConflictException('Identifiant de module réservé.');
+  }
+
   /** Upsert des manifestes officiels compatibles ; conserve l'état d'activation. */
   async sync(repo: PlatformTransaction): Promise<void> {
     for (const manifest of officialModules) {

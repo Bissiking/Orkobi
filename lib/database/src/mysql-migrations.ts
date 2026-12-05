@@ -193,6 +193,23 @@ export const mysqlMigrations: readonly MySqlMigration[] = Object.freeze([
       ),
     ],
   },
+  {
+    id: '0012_data_platform',
+    // ODP adapter remains unavailable on these engines; no business structures are faked.
+    statements: [
+      table(
+        'orkobi_core__data_protocol_state',
+        'singleton boolean PRIMARY KEY,protocol varchar(20) NOT NULL,state varchar(20) NOT NULL',
+      ),
+      "INSERT INTO orkobi_core__data_protocol_state(singleton,protocol,state) VALUES(true,'odp/1','unavailable')",
+    ],
+  },
+  {
+    id: '0013_data_resolution',
+    statements: [
+      "ALTER TABLE orkobi_core__data_protocol_state ADD COLUMN adapter_revision varchar(20) NOT NULL DEFAULT 'none'",
+    ],
+  },
 ]);
 export const mysqlChecksum = (migration: MySqlMigration) =>
   createHash('sha256').update(JSON.stringify(migration.statements)).digest('hex');

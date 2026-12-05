@@ -45,6 +45,9 @@ export class BffPlatformController {
       !/^(?:plugins(?:\/[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+\/actions\/[a-z][a-z0-9_]*)?|admin\/plugins(?:\/(?:validate|install|[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+\/(?:remove|grants)))?)$/u.test(
         path,
       ) &&
+      !/^(?:admin\/data(?:\/(?:validate|install|state|grants))?|data\/[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+\/actions\/[a-z][a-zA-Z0-9_]{0,39})$/u.test(
+        path,
+      ) &&
       !/^admin\/store(?:\/(?:review|install))?$/u.test(path) &&
       !/^(?:business(?:\/[a-z]+(?:\/[a-z_]+(?:\/[a-f0-9-]{36}(?:\/[a-z_]+)?)?)?)?|admin\/business\/grants)$/u.test(
         path,

@@ -49,6 +49,10 @@ try {
     await readFile('examples/plugin-demo/plugin.ts', 'utf8'),
   );
   await writeFile(
+    resolve(directory, 'contacts.ts'),
+    await readFile('examples/contacts/src/plugin.ts', 'utf8'),
+  );
+  await writeFile(
     resolve(directory, 'business.ts'),
     `
 import type { BusinessPort, PluginSdk } from '@orkobi/sdk-core';
@@ -86,7 +90,7 @@ void ConfirmDialog;
         moduleResolution: 'NodeNext',
         types: [],
       },
-      include: ['plugin.ts', 'business.ts', 'ui.ts'],
+      include: ['plugin.ts', 'business.ts', 'ui.ts', 'contacts.ts'],
     }),
   );
   await execute(process.execPath, [
@@ -98,6 +102,29 @@ void ConfirmDialog;
     '--input-type=module',
     '-e',
     "const ui=await import('@orkobi/sdk-ui'); for(const name of ['Button','AppIcon','DataTable','Th','EmptyState','StatusPill','SearchField','Tabs','Select','CheckField','TextArea','ConfirmDialog']) if(typeof ui[name]!=='function') throw new Error('Missing UI export: '+name); await import('@orkobi/sdk-core');",
+  ]);
+  const compiler = require('typescript');
+  const contactsCode = compiler.transpileModule(
+    await readFile('examples/contacts/src/plugin.ts', 'utf8'),
+    {
+      compilerOptions: {
+        target: compiler.ScriptTarget.ES2022,
+        module: compiler.ModuleKind.ESNext,
+        verbatimModuleSyntax: true,
+      },
+    },
+  ).outputText;
+  await writeFile(
+    resolve(directory, 'contacts.json'),
+    JSON.stringify({
+      manifest: JSON.parse(await readFile('examples/contacts/manifest.json', 'utf8')),
+      code: contactsCode,
+    }),
+  );
+  await execute(process.execPath, [
+    '--input-type=module',
+    '-e',
+    "import {readFile} from 'node:fs/promises';import {parseArtifact} from '@orkobi/sdk-data';const a=parseArtifact(JSON.parse(await readFile('contacts.json','utf8')));if(a.manifest.moduleId!=='orkobi.contacts'||/import[ (]/u.test(a.code))throw Error('Contacts artifact is not independent');",
   ]);
   process.stdout.write('Archives SDK consommées hors workspace : imports et typage réussis.\n');
 } finally {

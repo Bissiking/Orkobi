@@ -1,3 +1,11 @@
+> **Périmètre — 3 décembre 2026.** Guide opérationnel du code existant.
+> Les commandes concernent les configurations existantes ; les futurs registres multi-connexions et migrations indépendantes ne sont pas disponibles.
+> Complément DEV du 3 décembre : le [noyau Contacts](DEV_PLATFORM_FIRST.md)
+> décrit le sous-ensemble implémenté et ses limites ; les cibles générales et
+> constats antérieurs ci-dessous ne valent pas comme statut de ce nouveau noyau.
+
+> La [cible](ARCHITECTURE.md) et la [roadmap](ROADMAP.md) distinguent les futurs contrats de leur implémentation.
+
 # Infrastructure — étape technique 0.4
 
 La version produit est **0.3.0-dev.1**. Ce lot fournit PostgreSQL, les migrations,
@@ -111,7 +119,7 @@ Dans `.env`, renseigner les secrets, `DB_ENABLED=true`, `DB_HOST=127.0.0.1`,
 L'override publie SQL uniquement sur loopback. Ne pas lancer en même temps le
 BFF Compose et le BFF de développement sur le même port.
 
-## Migrations
+## Migrations PostgreSQL historiques
 
 `lib/database/src/migrations.ts` contient la liste ordonnée des migrations SQL
 internes, distincte de la version produit. La première crée seulement le schéma
@@ -128,7 +136,7 @@ conserve l'identifiant, l'empreinte SHA-256 du SQL et la date d'application.
   tout le lot dans la même transaction. Le DDL et les entrées du registre sont
   annulés ensemble si une instruction échoue. Relancer un lot réussi ne rejoue
   aucune migration.
-- Les migrations doivent être transactionnelles et ne doivent contenir ni
+- Dans ce runner PostgreSQL, les migrations doivent être transactionnelles et ne doivent contenir ni
   contrôle de transaction explicite ni opération PostgreSQL incompatible avec
   une transaction, comme `CREATE INDEX CONCURRENTLY`.
 - Le verrou attend au maximum 10 secondes et une instruction au maximum
@@ -249,3 +257,10 @@ une recette isolée public/privé et efface ses secrets temporaires. Le
 [guide Phase 6](PHASE_6.md) décrit les sources épinglées et le réseau à configurer
 explicitement entre Core et registre. Ne pas remplacer une URL de production ou
 ouvrir un domaine public implicitement.
+
+## Portée de la procédure de migrations
+
+Les contraintes transactionnelles ci-dessus concernent le runner PostgreSQL actuel.
+Elles ne s’appliquent pas comme garantie générale aux runners MySQL/MariaDB, aux
+futurs moteurs ou aux migrations ODP. Leurs états `applying`/réparation et leurs
+limites DDL sont documentés dans [PHASE_5](PHASE_5.md) et [DATA/MIGRATIONS](DATA/MIGRATIONS.md).

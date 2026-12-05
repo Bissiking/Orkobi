@@ -1,3 +1,4 @@
+import { createOda, ODP_VERSION } from '@orkobi/sdk-data';
 import { parentPort, workerData } from 'node:worker_threads';
 import { newAsyncContext } from 'quickjs-emscripten';
 import type { QuickJSHandle } from 'quickjs-emscripten';
@@ -5,6 +6,7 @@ import type { QuickJSHandle } from 'quickjs-emscripten';
 const port = parentPort!;
 const input = workerData as {
   code: string;
+  dataProtocol?: string;
   handler: string | null;
   handlers: string[];
   context: unknown;
@@ -53,7 +55,10 @@ try {
   context.dispose();
   payload.dispose();
   vm.unwrapResult(
-    vm.evalCode(`
+    vm.evalCode(
+      input.dataProtocol === ODP_VERSION
+        ? `globalThis.__sdk=((rpc)=>Object.freeze({context:Object.freeze(JSON.parse(__context)),oda:(${createOda.toString()})(request=>JSON.parse(rpc('odp.execute',JSON.stringify(request))))}))(__rpc);delete globalThis.__rpc;`
+        : `
    globalThis.__sdk = Object.freeze({
      context:Object.freeze(JSON.parse(__context)),
      execution:Object.freeze(JSON.parse(__context).execution??{id:null,idempotencyKey:null}),
@@ -67,7 +72,8 @@ try {
      identity:Object.freeze(Object.fromEntries(['currentUser','currentOrganization'].map(op=>[op,()=>JSON.parse(__rpc('identity.'+op,'{}'))]))),
      permissions:Object.freeze({can:(permission)=>JSON.parse(__rpc('permissions.can',JSON.stringify({permission})))})
    });
- `),
+ `,
+    ),
   ).dispose();
   const evaluated = await vm.evalCodeAsync(input.code, 'plugin.mjs', { type: 'module' });
   exports = vm.unwrapResult(evaluated);

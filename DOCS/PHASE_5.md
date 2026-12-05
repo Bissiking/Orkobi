@@ -1,3 +1,9 @@
+> **Statut documentaire — 3 décembre 2026.** Guide du patrimoine antérieur à
+> Platform First, conservé pour le code actuel. Pour tout nouveau développement,
+> suivre [l’architecture cible](ARCHITECTURE.md), [les directives](../AGENTS.md)
+> et [la transition](REFACTORING.md). Les contrats/limites ci-dessous ne prouvent
+> pas la cible et ne justifient pas de nouveaux couplages officiels privilégiés.
+
 # Phase 5 — Compatibilité SQL et services avancés
 
 Version produit : **0.3.0-dev.1**. PostgreSQL reste le moteur de référence.

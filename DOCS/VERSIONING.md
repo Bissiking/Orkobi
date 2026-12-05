@@ -1,7 +1,13 @@
+> **État constaté le 3 décembre 2026.** `package.json` racine = `0.3.0-dev.2`,
+> manifests privés = `0.3.0-dev.1` : incohérence non corrigée dans la mission
+> documentaire. Les procédures restent applicables au workspace actuel. Les futurs
+> modules extraits auront un cycle propre à contractualiser dans [SDK](SDK.md) ;
+> aucune nouvelle version, branche ou publication n’est décidée. Voir [audit](AUDIT_PLATFORM_FIRST.md).
+
 # Orkobi — Stratégie Git et règles de versioning
 
 Règles préparées le 29 octobre 2026, actualisées le 3 novembre 2026.
-Version préparée : **`0.3.0-dev.1`**, canal déclaré `dev` dans `package.json`. Ce document définit la procédure ; il ne
+Version préparée lors du travail du 3 novembre 2026 : **`0.3.0-dev.1`**, canal déclaré `dev` dans `package.json`. Ce document définit la procédure ; il ne
 constitue ni une publication ni la preuve d'une protection GitHub active.
 Le [diagnostic d'initialisation](GIT_BOOTSTRAP.md) distingue les actions locales
 réalisées et les actions distantes en attente.

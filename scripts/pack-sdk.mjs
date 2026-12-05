@@ -6,7 +6,7 @@ import process from 'node:process';
 const output = resolve('output/sdk');
 await mkdir(output, { recursive: true });
 const packages = [];
-for (const directory of ['lib/contracts', 'sdk/types', 'sdk/core', 'sdk/ui']) {
+for (const directory of ['lib/contracts', 'sdk/types', 'sdk/core', 'sdk/ui', 'sdk/data']) {
   const manifest = JSON.parse(await readFile(`${directory}/package.json`, 'utf8'));
   const file = `${manifest.name.replace('@', '').replace('/', '-')}-${manifest.version}.tgz`;
   await new Promise((accept, reject) => {

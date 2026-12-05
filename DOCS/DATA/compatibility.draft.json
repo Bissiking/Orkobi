@@ -1,0 +1,496 @@
+{
+  "schemaVersion": "draft-1",
+  "matrixRevision": "2026-12-03-draft-1",
+  "status": "specification-only",
+  "defaultState": "Unknown",
+  "capabilityCatalog": [
+    {
+      "id": "crud.read",
+      "family": "crud",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "crud.insert",
+      "family": "crud",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "crud.update",
+      "family": "crud",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "crud.delete",
+      "family": "crud",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "crud.upsert",
+      "family": "crud",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "crud.compareAndSet",
+      "family": "crud",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "crud.increment",
+      "family": "crud",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "ddl.createResource",
+      "family": "ddl",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "ddl.alterResource",
+      "family": "ddl",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "ddl.dropResource",
+      "family": "ddl",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "type.boolean",
+      "family": "type",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "type.int32",
+      "family": "type",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "type.int64",
+      "family": "type",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "type.decimal",
+      "family": "type",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "type.float64",
+      "family": "type",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "type.string",
+      "family": "type",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "type.id",
+      "family": "type",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "type.date",
+      "family": "type",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "type.time",
+      "family": "type",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "type.instant",
+      "family": "type",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "type.binary",
+      "family": "type",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "type.document",
+      "family": "type",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "type.array",
+      "family": "type",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "transaction.atomic",
+      "family": "transaction",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "transaction.readOnly",
+      "family": "transaction",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "transaction.savepoint",
+      "family": "transaction",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "transaction.crossConnection",
+      "family": "transaction",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "isolation.readUncommitted",
+      "family": "isolation",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "isolation.readCommitted",
+      "family": "isolation",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "isolation.repeatableRead",
+      "family": "isolation",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "isolation.serializable",
+      "family": "isolation",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "isolation.snapshot",
+      "family": "isolation",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "relation.oneToOne",
+      "family": "relation",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "relation.oneToMany",
+      "family": "relation",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "relation.manyToMany",
+      "family": "relation",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "relation.foreignKey",
+      "family": "relation",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "relation.crossResource",
+      "family": "relation",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "relation.crossConnection",
+      "family": "relation",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "join.inner",
+      "family": "join",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "join.left",
+      "family": "join",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "join.boundedApplication",
+      "family": "join",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "index.single",
+      "family": "index",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "index.composite",
+      "family": "index",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "index.unique",
+      "family": "index",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "index.partial",
+      "family": "index",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "index.documentPath",
+      "family": "index",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "index.fullText",
+      "family": "index",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "constraint.notNull",
+      "family": "constraint",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "constraint.unique",
+      "family": "constraint",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "constraint.check",
+      "family": "constraint",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "constraint.foreignKey",
+      "family": "constraint",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "aggregate.count",
+      "family": "aggregate",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "aggregate.sum",
+      "family": "aggregate",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "aggregate.min",
+      "family": "aggregate",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "aggregate.max",
+      "family": "aggregate",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "aggregate.avg",
+      "family": "aggregate",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "aggregate.groupBy",
+      "family": "aggregate",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "search.exact",
+      "family": "search",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "search.prefix",
+      "family": "search",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "search.fullText",
+      "family": "search",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "search.linguistic",
+      "family": "search",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "sort.ascending",
+      "family": "sort",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "sort.descending",
+      "family": "sort",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "sort.nullPlacement",
+      "family": "sort",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "sort.collation",
+      "family": "sort",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "sort.stableOrder",
+      "family": "sort",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "pagination.cursor",
+      "family": "pagination",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "pagination.offset",
+      "family": "pagination",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "pagination.snapshot",
+      "family": "pagination",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "document.pathRead",
+      "family": "document",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "document.pathWrite",
+      "family": "document",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "document.missingVsNull",
+      "family": "document",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "document.nestedFilter",
+      "family": "document",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "document.arrayFilter",
+      "family": "document",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "expiry.logicalTtl",
+      "family": "expiry",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "expiry.physicalCleanup",
+      "family": "expiry",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "migration.history",
+      "family": "migration",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "migration.checksum",
+      "family": "migration",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "migration.lock",
+      "family": "migration",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "migration.resume",
+      "family": "migration",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "migration.transactionalDdl",
+      "family": "migration",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "migration.crossEngineTransfer",
+      "family": "migration",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "atomic.compareAndSet",
+      "family": "atomic",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "atomic.increment",
+      "family": "atomic",
+      "semanticReference": "ODP.md"
+    },
+    {
+      "id": "atomic.uniqueUpsert",
+      "family": "atomic",
+      "semanticReference": "ODP.md"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "postgresql-unqualified",
+      "engine": "postgresql",
+      "engineVersion": null,
+      "configurationDigest": null,
+      "adapterId": null,
+      "adapterVersion": null,
+      "qualification": "unverified",
+      "cells": []
+    },
+    {
+      "id": "mariadb-unqualified",
+      "engine": "mariadb",
+      "engineVersion": null,
+      "configurationDigest": null,
+      "adapterId": null,
+      "adapterVersion": null,
+      "qualification": "unverified",
+      "cells": []
+    },
+    {
+      "id": "mysql-unqualified",
+      "engine": "mysql",
+      "engineVersion": null,
+      "configurationDigest": null,
+      "adapterId": null,
+      "adapterVersion": null,
+      "qualification": "unverified",
+      "cells": []
+    },
+    {
+      "id": "sqlite-unqualified",
+      "engine": "sqlite",
+      "engineVersion": null,
+      "configurationDigest": null,
+      "adapterId": null,
+      "adapterVersion": null,
+      "qualification": "unverified",
+      "cells": []
+    },
+    {
+      "id": "mongodb-unqualified",
+      "engine": "mongodb",
+      "engineVersion": null,
+      "configurationDigest": null,
+      "adapterId": null,
+      "adapterVersion": null,
+      "qualification": "unverified",
+      "cells": []
+    },
+    {
+      "id": "redis-unqualified",
+      "engine": "redis",
+      "engineVersion": null,
+      "configurationDigest": null,
+      "adapterId": null,
+      "adapterVersion": null,
+      "qualification": "unverified",
+      "cells": []
+    }
+  ],
+  "protocol": "odp/1-draft"
+}

@@ -1,3 +1,9 @@
+> **Statut documentaire — 3 décembre 2026.** Guide du patrimoine antérieur à
+> Platform First, conservé pour le code actuel. Pour tout nouveau développement,
+> suivre [l’architecture cible](ARCHITECTURE.md), [les directives](../AGENTS.md)
+> et [la transition](REFACTORING.md). Les contrats/limites ci-dessous ne prouvent
+> pas la cible et ne justifient pas de nouveaux couplages officiels privilégiés.
+
 # Phase 1 — plateforme administrable et multi-organisation
 
 Version produit conservée : **0.1.0-EXP**. Les sections 1.1 à 1.5 de la roadmap
@@ -151,7 +157,7 @@ un site tiers d'obtenir ce jeton ou de préautoriser les en-têtes nécessaires.
 
 Le BFF ne relaie que les cookies Orkobi, le jeton CSRF et le JSON attendu, vers
 une liste fermée de routes Core. Il ne relaie ni Authorization, ni cookies tiers,
-ni Host ou X-Forwarded-* utilisateurs. Les réponses sont bornées à 512 Kio et au
+ni Host ou X-Forwarded-\* utilisateurs. Les réponses sont bornées à 512 Kio et au
 timeout du client Core. Les corps, cookies, mots de passe et jetons restent absents
 des logs techniques.
 

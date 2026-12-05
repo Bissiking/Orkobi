@@ -1,3 +1,9 @@
+> **Statut documentaire — 3 décembre 2026.** Guide du patrimoine antérieur à
+> Platform First, conservé pour le code actuel. Pour tout nouveau développement,
+> suivre [l’architecture cible](ARCHITECTURE.md), [les directives](../AGENTS.md)
+> et [la transition](REFACTORING.md). Les contrats/limites ci-dessous ne prouvent
+> pas la cible et ne justifient pas de nouveaux couplages officiels privilégiés.
+
 # Services avancés — décisions de Phase 5
 
 Évaluation du **3 novembre 2026**, pour Orkobi 0.2.0-EXP.

@@ -34,3 +34,11 @@ Cette fiche ne constitue pas une autorisation de push, de publication ou de dép
 - Problèmes rencontrés :
 - Actions correctives :
 - Décision : publié / reporté / annulé
+
+## Portée du contrôle de versions
+
+L’alignement de tous les manifests privés concerne le workspace actuel vérifié par
+`scripts/check-versions.mjs`. Il ne définit pas le futur cycle de version des modules
+extraits dans des dépôts indépendants ; voir [SDK](SDK.md) et décision D11.
+Le contrôle actuel compare également les quatre étiquettes Docker locales et le
+titre du README. Aucun changement de version n’est autorisé par cette fiche.

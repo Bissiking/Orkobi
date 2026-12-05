@@ -1,3 +1,5 @@
+import { dataResolutionMigration } from './data-resolution-migration.js';
+import { dataMigration } from './data-migration.js';
 import { createHash } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { platformMigration } from './platform-migration.js';
@@ -34,6 +36,8 @@ export const migrations: readonly Migration[] = Object.freeze([
   Object.freeze(pluginsMigration),
   Object.freeze(storeMigration),
   Object.freeze(businessMigration),
+  Object.freeze(dataMigration),
+  Object.freeze(dataResolutionMigration),
 ]);
 
 /** Sous-ensemble des migrations appartenant à un module officiel. */

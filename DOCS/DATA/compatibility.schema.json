@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Orkobi compatibility draft-1 (documentation only)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "matrixRevision",
+    "status",
+    "defaultState",
+    "capabilityCatalog",
+    "profiles",
+    "protocol"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "draft-1"
+    },
+    "matrixRevision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "const": "specification-only"
+    },
+    "defaultState": {
+      "const": "Unknown"
+    },
+    "capabilityCatalog": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "family", "semanticReference"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9]*(\\.[A-Za-z][A-Za-z0-9]*)+$"
+          },
+          "family": {
+            "type": "string"
+          },
+          "semanticReference": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/profile"
+      }
+    },
+    "protocol": {
+      "const": "odp/1-draft"
+    }
+  },
+  "$defs": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "engine",
+        "engineVersion",
+        "configurationDigest",
+        "adapterId",
+        "adapterVersion",
+        "qualification",
+        "cells"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "engine": {
+          "type": "string",
+          "minLength": 1
+        },
+        "engineVersion": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "configurationDigest": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "adapterId": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "adapterVersion": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "qualification": {
+          "enum": ["unverified", "qualified"]
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cell"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "qualification": {
+                "const": "unverified"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "cells": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "qualification": {
+                "const": "qualified"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "engineVersion": {
+                "type": "string",
+                "minLength": 1
+              },
+              "configurationDigest": {
+                "type": "string",
+                "minLength": 1
+              },
+              "adapterId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "adapterVersion": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "state",
+        "maturity",
+        "conditions",
+        "guarantees",
+        "limitations",
+        "evidence",
+        "emulationId"
+      ],
+      "properties": {
+        "capability": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "enum": ["Native", "Translated", "Emulated", "Unsupported", "Unknown"]
+        },
+        "maturity": {
+          "enum": ["experimental", "candidate", "qualified"]
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "guarantees": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "emulationId": {
+          "type": ["string", "null"],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": ["Native", "Translated", "Emulated"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "minItems": 1
+              },
+              "guarantees": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "Emulated"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "emulationId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "limitations": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "emulationId": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "Unsupported"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "reference", "checkedAt", "scope"],
+      "properties": {
+        "kind": {
+          "enum": ["primary-specification", "conformance-test"]
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checkedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

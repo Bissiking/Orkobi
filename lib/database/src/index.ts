@@ -68,3 +68,19 @@ export function createDatabase(config: PostgreSqlConfig) {
 export type CoreSqlDatabase = ReturnType<typeof createDatabase>;
 
 export { databaseProfile } from './profile.js';
+
+export {
+  DataControlRepository,
+  PostgresDataEngine,
+  dataDigest,
+  dataEffects,
+  canonicalData,
+  migrateDataModule,
+} from './data.js';
+export type {
+  DataBinding,
+  StoredDataModule,
+  DataResourceGrant,
+  DataEffect,
+  DataPlan,
+} from './data.js';

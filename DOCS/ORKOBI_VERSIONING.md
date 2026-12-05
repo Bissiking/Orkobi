@@ -1,8 +1,13 @@
+> **Proposition historique de distribution.** Pour l’état actuel et les choix
+> Platform First, lire [VERSIONING](VERSIONING.md), [SDK](SDK.md), [STORE](STORE.md)
+> et [DECISIONS](DECISIONS.md). Aucun automatisme, numéro futur ou publication
+> n’est activé par ce document.
+
 # ORKOBI — Politique de versioning et de distribution
 
 > Document de référence proposé · statut : brouillon à valider · version du document : 1.0
 >
-> Version applicative actuelle déclarée : `0.3.0-dev.1`. Ce document décrit une **cible** ; aucune protection distante, automatisation de publication ou fonctionnalité de mise à jour n'est présumée implémentée.
+> Version applicative déclarée lors de la proposition historique : `0.3.0-dev.1`. Ce document décrit une **cible** ; aucune protection distante, automatisation de publication ou fonctionnalité de mise à jour n'est présumée implémentée.
 
 > Mise au point du 29 octobre 2026 : ce document conserve la proposition générale
 > de distribution. Les règles opérationnelles issues de l'examen du dépôt sont
@@ -254,7 +259,7 @@ Conventional Commits recommandé : `feat:`, `fix:`, `docs:`, `refactor:`, `perf:
 
 ## 15. Politique initiale proposée pour Orkobi
 
-- Version actuelle préparée : **`0.3.0-dev.1`**, canal déclaré `dev`.
+- Version préparée lors de la proposition historique : **`0.3.0-dev.1`**, canal déclaré `dev`.
 - Branches durables : **`main`, `develop`, `matheo` et `devops`**.
 - Canaux accessibles au départ : **DEV interne** ; BETA puis STABLE lors de leur première publication validée.
 - CANARY : configuré mais désactivé.

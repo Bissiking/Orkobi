@@ -1,3 +1,7 @@
+> **Périmètre — 3 décembre 2026.** Guide opérationnel du code existant.
+> Les primitives et licences ci-dessous sont conservées. `Skeleton` reste actuellement dans `apps/web/src/platform/components.tsx`, hors exports SDK. Les surfaces métier actuelles sont un patrimoine à découpler ; le shell extensible et les contrats de contributions restent à construire.
+> La [cible](ARCHITECTURE.md) et la [roadmap](ROADMAP.md) distinguent les futurs contrats de leur implémentation.
+
 # Kit UI Orkobi — guide pour développeurs et IA
 
 ## Règle de base
@@ -170,3 +174,12 @@ applicatives. Le SDK n’importe ni contexte plateforme ni registre de traductio
 révisions et les requêtes restent dans `apps/web/src/platform`.
 
 Voir [la revue UX](REVIEW_UX.md) pour les preuves et leurs limites.
+
+## Limite du guide pour les modules isolés
+
+Les exemples TSX ci-dessus montrent la consommation des primitives React par
+l’hôte ou un composant approuvé du SDK. Ils n’autorisent pas un module tiers à
+injecter son bundle React/JS dans le shell authentifié. La cible rend les
+contributions de modules via le contrat déclaratif [FRONTEND_BFF](FRONTEND_BFF.md).
+L’expressivité de ce contrat doit être éprouvée avec Contacts avant de promettre
+une interface métier arbitraire. Le SDK UI seul ne constitue pas un runtime frontend.

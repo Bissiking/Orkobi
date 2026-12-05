@@ -9,6 +9,7 @@ export class PluginExecutionError extends Error {
 export function runPlugin(
   options: {
     code: string;
+    dataProtocol?: string;
     handler: string | null;
     handlers: string[];
     context: unknown;

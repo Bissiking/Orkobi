@@ -1,3 +1,4 @@
+import { DataPlatformService } from '../data/service.js';
 import { BusinessService } from '../business/service.js';
 import { StoreService } from '../store/service.js';
 import { STORE_CONFIG } from '../store/config.js';
@@ -58,6 +59,7 @@ export class CoreServicesModule {
         CoreDatabase,
         RuntimeDiagnostics,
         PlatformService,
+        DataPlatformService,
         AdvancedIdentityService,
         IntegrationAccessService,
         PersistentCoreServices,

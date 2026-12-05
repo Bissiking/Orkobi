@@ -5,6 +5,12 @@ primary_target: 'apps/web/src/App.tsx'
 related_targets: ['apps/web/src/styles.css', 'apps/web/src/pages.tsx']
 ---
 
+> **Brief historique de surface.** Les restrictions de mission et états « modules
+> futurs » décrivent cette ancienne intervention. Ils n’interdisent pas la refonte
+> documentaire Platform First et ne prévalent pas sur `PRODUCT.md`, `DESIGN.md`,
+> `DOCS/FRONTEND_BFF.md` ou `AGENTS.md` pour de nouveaux travaux. Les captures citées
+> restent des preuves datées ; aucun nouveau rendu n’est vérifié ici.
+
 # Shell Orkobi 0.3
 
 Mode : Operate. Première tâche : se repérer parmi les organisations et les

@@ -1,0 +1,61 @@
+{
+  "formatVersion": 1,
+  "protocol": "odp/1",
+  "moduleId": "orkobi.contacts",
+  "version": "0.1.0",
+  "name": "Contacts",
+  "resources": [
+    {
+      "id": "contacts",
+      "scope": "organization",
+      "profile": "relational",
+      "fields": {
+        "displayName": {
+          "type": "string",
+          "nullable": false,
+          "maxLength": 200,
+          "maxBytes": 800
+        },
+        "email": {
+          "type": "string",
+          "nullable": true,
+          "maxLength": 254,
+          "maxBytes": 1016
+        },
+        "active": {
+          "type": "boolean",
+          "nullable": false
+        },
+        "priority": {
+          "type": "int32",
+          "nullable": false
+        }
+      },
+      "permissions": {
+        "read": "orkobi.contacts:read",
+        "insert": "orkobi.contacts:insert",
+        "update": "orkobi.contacts:update",
+        "delete": "orkobi.contacts:delete"
+      },
+      "requirements": [
+        {
+          "capability": "transaction.atomic",
+          "acceptedStates": ["Native", "Translated"]
+        }
+      ]
+    }
+  ],
+  "migrations": [
+    {
+      "version": 1,
+      "resource": "contacts",
+      "operation": "createResource"
+    }
+  ],
+  "actions": [
+    {
+      "key": "execute",
+      "timeoutMs": 5000
+    }
+  ]
+}

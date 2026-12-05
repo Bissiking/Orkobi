@@ -8,69 +8,67 @@ web
 
 ## Stack
 
-React avec Vite et TypeScript ; BFF NestJS séparé du Core NestJS, conformément
-à la roadmap technique 0.3. Monorepo pnpm privé, version 0.3.0-dev.1.
+Monorepo pnpm, TypeScript ESM ; Core et BFF NestJS, frontend React/Vite,
+SDK UI et CSS natif. Version effective lue dans `package.json` racine.
+L’[audit](DOCS/AUDIT_PLATFORM_FIRST.md) décrit les couplages actuels ; la
+[cible](DOCS/ARCHITECTURE.md) ne décrit pas une implémentation acquise.
 
 ## Users
 
-Entreprises, associations et autres organisations, d'après la roadmap.
-La Phase 1 sert les administrateurs plateforme, les administrateurs
-d'organisation et leurs membres. La personne qui prépare l'instance crée le
-premier compte ; elle crée ensuite les organisations et peut déléguer leur gestion.
-La Phase 2 active des modules par organisation, avec un module de démonstration
-(notes partagées) pour valider le cycle modulaire.
+Organisations de toute forme : entreprises, microentreprises, associations,
+fédérations, réseaux, collectivités et autres. Administrateurs plateforme,
+administrateurs d’organisation, membres et utilisateurs des espaces délégués.
+Aucun profil d’organisation n’impose un module métier. Les espaces clients,
+membres, salariés ou fournisseurs relèvent des modules et de droits explicites.
 
 ## Product Purpose
 
-Un ERP modulaire et multi-organisation, indépendant de LUMA et de Kyros.
-Le Core porte identité, sécurité, organisations et accès contrôlé aux ressources ;
-les modules portent les fonctionnalités métier.
+Plateforme ERP universelle, extensible, multi-organisation et auto-hébergeable.
+**Orkobi propose. L’organisation dispose.** Le Core fournit les fondations ;
+le SDK les contrats publics ; les modules les règles, données et interfaces métier.
+Le fonctionnement sans module métier est une exigence cible à démontrer.
 
 ## Operating Context
 
-L'utilisateur a confirmé un premier accueil centré sur les organisations et les
-modules à venir. Il a choisi de construire directement en code et de vérifier
-le rendu dans le navigateur. Utilisation sur ordinateur et navigateur mobile.
+Utilisation sur ordinateur et navigateur mobile, auto-hébergement et possibilité
+de fonctionnement sans Internet ni Store externe. L’administrateur choisit ses
+connexions, sources de confiance et modules. Contacts sert de premier parcours
+vertical indépendant ; la conception conserve les acquis visuels et ergonomiques.
 
 ## Capabilities and Constraints
 
-Le shell conserve routage, BFF, thèmes et langue FR/EN. La Phase 1 ajoute
-installation, authentification locale, sessions serveur, profil, organisations,
-appartenances, permissions, rôles et audit persistants sur PostgreSQL. La création
-des comptes et organisations est réservée à l'administration plateforme ; les
-droits des organisations peuvent être délégués, conformément au choix utilisateur.
-Les écrans affichent uniquement les données réellement chargées et autorisées.
-Le catalogue permet l'activation des modules officiels par organisation.
-Les sous-sections 3.1/3.2 ajoutent MFA TOTP, OIDC, récupération, sessions enrichies
-et API d'intégration désactivables avec jetons et scopes. Les sous-sections 3.3/3.4 ajoutent un cache mémoire avec Redis facultatif et
-un Job Engine PostgreSQL durable. Le kit UI/CSS natif est consommé depuis le SDK ;
-les icônes d’applications utilisent un sous-ensemble Papicons sous licence MIT.
-Les exemples des captures de recette sont des données synthétiques de test.
+Identité, organisations, sessions, permissions et administration appartiennent
+au Core. Les modules officiels et communautaires devront utiliser le même SDK,
+les mêmes déclarations et protections. L’accès cible aux données suit ODA → ODG
+avec ODS → interprétation ODP → ODE. Pas de SQL, secret ou contexte fabriqué par
+le module. Multi-SQL conservé ; NoSQL, SQLite et stockage clé-valeur sont des
+cibles à qualifier. Redis reste facultatif. Store facultatif, distribution locale
+possible. Les neuf modules existants restent expérimentaux et préservés.
+France/EUR et émission fiscale bloquée sans plateforme agréée sont des limites du
+périmètre métier existant, pas une restriction universelle du Core futur.
 
 ## Brand Commitments
 
-Nom : Orkobi. Slogan : « Orkobi s'adapte à vous. »
-Vocabulaire français par défaut, anglais disponible. Aucune identité visuelle
-préexistante n'a été trouvée. Ne pas assimiler ces fondations à un ERP opérationnel.
+Nom : Orkobi. Slogan : « Orkobi s’adapte à vous. » Identité existante conservée :
+Manrope auto-hébergée, bleu fonctionnel, surfaces plates, marque géométrique,
+thèmes clair/sombre/système et FR/EN. Papicons/AppIcon pour les applications,
+licence et provenance conservées ; repères de clarté de gestion déjà retenus.
+Aucune nouvelle identité visuelle n’est demandée.
 
 ## Evidence on Hand
 
-DOCS/ROADMAP.md, DOCS/CORE.md, DOCS/SDK.md et DOCS/VERSIONING.md.
-Aucun logo, illustration, témoignage, donnée client ou statistique fourni.
+[Audit du code](DOCS/AUDIT_PLATFORM_FIRST.md),
+[bilan du 3 décembre 2026](DOCS/REVIEW_PLATFORM_FIRST.md),
+[preuves historiques](DOCS/HISTORY.md). Le schéma du brief exprime les cinq
+responsabilités logiques ; ODS est interne à ODG et ODP transversal.
+Aucune capacité, donnée client ou validation production inventée.
 
 ## Product Principles
 
-- Montrer honnêtement l'état actuel et les prochaines possibilités.
-- Garder le Core indépendant des modules métier.
-- Préserver les frontières d'organisation et les refus par défaut.
-- Rendre les préférences, la navigation et la récupération d'erreurs prévisibles.
-
-Choix visuel confirmé : tableau de bord classique ; Odoo et Microsoft Business
-Central servent de repères de clarté, sans reprise de marque ni promesse de leurs
-fonctionnalités. Navigation conventionnelle, densité maîtrisée, états explicites.
-
-La Phase 4 ajoute des extensions tierces contrôlées : paquets versionnés,
-installation/retrait avec confirmation, droits explicites, moteur QuickJS/WASM
-isolé et ressources multi-organisation. Le frontend tiers reste déclaratif,
-rendu avec le kit SDK ; aucun bundle arbitraire ne rejoint le shell authentifié.
-Le SDK est distribuable en archives locales, sans publication sur un registre externe.
+- Indépendance, modularité, choix, interopérabilité et maintenabilité.
+- Sécurité dès la conception, refus par défaut et isolation des organisations.
+- Accessibilité, transparence, préférences et navigation prévisibles.
+- Aucun cloud, Store, fournisseur de paiement ou module métier obligatoire.
+- Même mécanisme public pour tout module ; aucune exception officielle implicite.
+- Gratuit, communautaire et open source comme orientation ; licence et financement
+  restent soumis aux [décisions de gouvernance](DOCS/GOVERNANCE.md).

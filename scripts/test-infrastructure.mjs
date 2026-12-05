@@ -134,6 +134,18 @@ try {
   await compose(['up', '--wait', '--wait-timeout', '120']);
   const newUrl = `http://${await compose(['port', 'bff', '3000'], true)}`;
   await probe(newUrl, '/api/ready', 200);
+  await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, ['tests/data-restart.mjs'], {
+      cwd: fileURLToPath(new URL('../', import.meta.url)),
+      env: { ...process.env, DATA_RESTART_URL: newUrl },
+      stdio: 'inherit',
+    });
+    child.once('error', reject);
+    child.once('close', (code) =>
+      code === 0 ? resolve() : reject(new Error('Contacts persistence after recreation failed.')),
+    );
+  });
+
   const value = await compose(
     [
       'exec',
@@ -166,6 +178,7 @@ try {
           'service_restart',
           'container_recreation',
           'volume_persistence',
+          'contacts_data_module_persistence',
         ],
       },
       null,

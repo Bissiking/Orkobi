@@ -1,3 +1,4 @@
+import { PostgresDataEngine } from './data.js';
 import pg from 'pg';
 import type { PostgreSqlConfig } from './config.js';
 import { applyMigrations, schemaIsCurrent } from './migrations.js';
@@ -10,6 +11,7 @@ import type { PostgreSqlAdapter } from './index.js';
 /** Infrastructure interne, sans accès SQL public ni promesse d'isolation métier. */
 export class PostgreSqlDatabase {
   readonly engine = 'postgresql' as const;
+  readonly data: PostgresDataEngine;
   readonly #pool: pg.Pool;
   readonly platform: PlatformRepository;
   readonly jobs: JobRepository;
@@ -30,6 +32,7 @@ export class PostgreSqlDatabase {
     // Une déconnexion d'un client inactif ne doit pas arrêter le processus HTTP.
     this.#pool.on('error', () => {});
     this.platform = new PlatformRepository(this.#pool);
+    this.data = new PostgresDataEngine(new Map([['primary', this.#pool]]));
     this.#jobPool = new pg.Pool({
       ...config,
       max: 2,

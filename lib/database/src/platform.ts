@@ -1,3 +1,4 @@
+import { DataControlRepository } from './data.js';
 import { BusinessRepository } from './business.js';
 import type { PluginArtifact, ModuleEntry, StoreOrigin } from '@orkobi/contracts';
 import { randomUUID } from 'node:crypto';
@@ -308,6 +309,9 @@ export class PlatformTransaction {
   /** Réutilise la transaction d'autorisation et d'audit, sans nouvelle connexion. */
   moduleData(owner: ModuleDataOwner, context: OrganizationContext) {
     return moduleTransaction(this.client, owner, context);
+  }
+  data() {
+    return new DataControlRepository(this.client);
   }
   constructor(private readonly client: PoolClient) {}
 

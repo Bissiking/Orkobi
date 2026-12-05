@@ -102,6 +102,8 @@ export class PluginManager {
       module = manifest.module,
       digest = pluginDigest(artifact);
     if (body.confirmId !== module.id || body.digest !== digest) throw new BadRequestException();
+    if (this.database.engine === 'postgresql' && (await repo.data().module(module.id)))
+      throw new ConflictException('Identifiant de module réservé.');
     const previous = await repo.plugin(module.id),
       registered = await repo.module(module.id);
     if (body.expectedPreviousDigest !== (previous?.digest ?? null))

@@ -1,144 +1,58 @@
-<!-- DOCS/SDK.md -->
+# SDK — contrat public de la plateforme
 
-# Conventions SDK — 0.3.0-dev.1
+Statut : surface historique conservée, nouveau noyau `odp/1` implémenté,
+cible générale `draft-1` encore partielle. Voir [DEV](DEV_PLATFORM_FIRST.md).
 
-Le SDK est expérimental, privé et susceptible d'évoluer. Il est indépendant de
-NestJS et de PostgreSQL. Le SDK ne fournit pas de client HTTP distant. Le Core applicatif fonctionne
-avec PostgreSQL, MariaDB ou MySQL ; ses points d’entrée autorisés créent les contextes.
-Voir [PHASE_5.md](PHASE_5.md) pour les versions prises en charge, limitations
-et capabilities moteur. Les plugins tiers gardent le même pont SDK sans SQL brut.
+## Exports existants à préserver pendant la transition
 
-## Surface publique
+`@orkobi/sdk-types` sélectionne des types de `lib/contracts` ; `@orkobi/sdk-core`
+définit `CoreSdk` (identité/permissions/capacités), tâches et `PluginSdk` synchrone
+API 1 (CRUD textuel, jobs et contexte). Il expose aussi un `BusinessPort` réservé
+aux modules officiels compilés. Cette exception actuelle est un **écart à résorber**,
+pas une règle normative pour les futurs modules.
+`@orkobi/sdk-ui` fournit composants React et CSS natif indépendants de NestJS/SQL.
+`@orkobi/sdk-data` fournit désormais ODA, les contrats et validateurs `odp/1`,
+les erreurs et la matrice du pilote. Aucun protocole universel complet ni bus
+d’événements n’est annoncé. Les packages restent privés, en archives locales.
+Les [guides historiques](HISTORY.md) décrivent l’API 1 exacte et ses limites.
 
-`@orkobi/sdk-types` ne contient que des types : identifiants publics, contexte,
-résultats, erreurs, résumés d'identité, besoins en capabilities et déclarations
-de permissions. Il ne contient pas de constructeur d'identifiants.
+## Cible publique commune
 
-`@orkobi/sdk-core` définit `CoreSdk`, `IdentityService`, `PermissionService` et
-`CapabilityService`. Le Core fournira une instance liée à l'utilisateur et à
-l'organisation autorisés. Un module ne doit pas fabriquer son propre contexte
-pour choisir une autre organisation.
+| Domaine       | Contrat à construire                                                            |
+| ------------- | ------------------------------------------------------------------------------- |
+| Données       | [ODA](DATA/ODA.md), types/[ODP](DATA/ODP.md), résultats/erreurs et capacités    |
+| Manifestes    | Déclarations de ressources, permissions, requêtes, migrations et versions       |
+| Identité      | Vue minimale liée au contexte Core, aucune autorité fabriquée par le module     |
+| API           | Contributions nommées, paramètres/sorties fermés, permissions et limites        |
+| Jobs          | Déclarations et planification, arrêt, idempotence, droits actuels et suspension |
+| Événements    | Enveloppes versionnées, autorisation émission/réception et isolation            |
+| Inter-modules | Contrats nommés/versionnés, dépendances et droits des deux côtés                |
+| UI            | Contributions déclaratives rendues avec [SDK UI](UI_SDK.md) et contrat hôte     |
+| Outils        | Validation manifeste/paquet/ODP, tests de conformité et environnement isolé     |
 
-```ts
-// Exemple de consommation, sans implémentation fictive du Core.
-import type { CoreSdk } from '@orkobi/sdk-core';
-import type { Result, UserSummary } from '@orkobi/sdk-types';
+Le module consomme exclusivement les exports publics. Interdire imports `lib/*`,
+sous-chemins `src/`/`dist/`, pilotes, SQL brut, réseau/système non accordé ou contexte
+organisation forgé. Aucun SDK ne transporte secrets, destination physique ou objet
+hôte brut. Les réponses publiques restent expurgées. Les builders ne constituent
+pas une autorisation ; le Core contrôle toujours les droits actuels.
 
-export async function displayCurrentUser(sdk: CoreSdk): Promise<Result<UserSummary>> {
-  return sdk.identity.currentUser();
-}
-```
+## Versions et compatibilité
 
-Les imports de types emploient `import type`. Les imports internes `src/` et
-`dist/` ne font pas partie de l'API ; les exports de packages les refusent.
-Les services renvoient `Result<T>` : `{ ok: true, value }` ou
-`{ ok: false, error: { code, message, correlationId? } }`.
-Les erreurs publiques ne doivent contenir ni jetons, ni SQL, ni secrets.
-Les erreurs de transport ou de programmation peuvent encore rejeter la promesse ;
-la traduction des erreurs d'infrastructure incombera à l'implémentation du Core.
+Version du module, du SDK, du Core, du protocole et de la structure sont distinctes.
+Les plages déclarées sont contrôlées avant installation/chargement et une version
+exacte de protocole est sélectionnée. Les tests de consommation hors monorepo sont
+obligatoires. Aucun nouveau nom de package, numéro d’API finale ou numéro produit
+n’est fixé par ce document. Voir [VERSIONING](VERSIONING.md) et [DECISIONS](DECISIONS.md).
 
-## Capabilities et permissions
+## Environnement et test développeur
 
-| Notion     | Convention                                      | Sens                                                  |
-| ---------- | ----------------------------------------------- | ----------------------------------------------------- |
-| Capability | `namespace.nom`, par exemple `core.identity`    | Service technique disponible                          |
-| Exigence   | `{ key, required }`                             | Besoin obligatoire ou facultatif d'un module          |
-| Permission | `ressource:action`, par exemple `contacts:read` | Droit soumis à une autorisation dans une organisation |
+Conserver le pont JSON QuickJS/WASM et les quotas comme point de départ ; étendre
+les contrats après preuve de précision, transactions et annulation. Aucun remplacement
+par import Node de modules officiels au motif de performances. Les handlers API 1
+sont synchrones ; l’évolution vers un contrat différent exige une décision explicite.
 
-Ces noms sont des conventions devenus contrats en Phase 2. La validation runtime
-du manifeste (`isModuleManifest`) vérifie identité, dépendances, capabilities,
-permissions et entités. Déclarer une permission ne l'accorde pas. La disponibilité
-d'une capability ne confère aucun droit. Le Capability Registry du Core refuse
-l'activation d'un module dont une exigence obligatoire est `unavailable` ;
-une exigence facultative peut réduire ses fonctionnalités.
-
-`sdk.permissions.can()` aide à adapter l'interface. Le Core revérifie les
-droits lors de chaque opération pour gérer changements de rôle et révocations.
-La façade actuelle propose des lectures d'identité, de permissions et de
-capabilities ; elle n'expose aucun chargeur de module. L'accès SQL des modules
-passe par le Data Access Manager du Core (`lib/database`), borné aux tables
-détenues et à l'organisation (voir [PHASE_2.md](PHASE_2.md)).
-
-## Raccord applicatif du Core
-
-`apps/core/src/services/contracts.ts` définit les interfaces internes contextualisées
-`CoreIdentityService`, `CoreOrganizationService`, `CorePermissionService` et
-`CoreCapabilityService`, avec des jetons d'injection NestJS séparés du SDK public.
-Le module autonome `CoreServicesModule` conserve des fournisseurs `unavailable`.
-Dans l'application, `CoreServicesModule.register()` raccorde depuis la Phase 1
-les fournisseurs persistants d'identité, d'organisation et de permissions, et
-depuis la Phase 2 le registre de capabilities. Ils vérifient le compte,
-l'organisation, l'appartenance et le rôle actuels à chaque appel ; sans SQL
-prêt ils renvoient `unavailable`.
-
-`CoreSdkFactory.forAuthorizedContext(context)` adapte ces interfaces vers `CoreSdk`.
-La façade et sa copie explicite du contexte sont gelées. Chaque appel transmet
-le même utilisateur, la même organisation et la corrélation éventuelle au service
-concerné, sans mettre en cache les décisions de permission. La factory est interne :
-elle ne vérifie ni session ni appartenance. Le futur point d'entrée du Core devra
-établir et autoriser le contexte, et les implémentations persistantes contrôlent
-son état et ses droits courants. Aucun endpoint de création de façade n'est exposé.
-
-Ces contrats préparent les services métier. Le registre de capabilities et le
-raccord des modules sont décrits en [Phase 2](PHASE_2.md) ; voir aussi
-[CORE.md](CORE.md).
-
-## Organisation et compatibilité
-
-Tous les services d'une façade sont liés au même contexte. La sélection d'une
-autre organisation devra passer par le Core et produire une nouvelle façade
-autorisée. Les détails OIDC et les rôles internes ne sont pas exposés.
-
-Compiler les packages avant de les importer. Les exports produisent un module ESM
-et des déclarations TypeScript. Pour un consommateur CommonJS, `import()` permet
-de charger le module ; `require()` a aussi été vérifié sous Node 22.22.2 pour les
-artefacts actuels, sans fournir un second build CommonJS.
-
-Les types ne constituent pas une frontière de sécurité. La [Phase 4](PHASE_4.md)
-exécute le code tiers dans QuickJS/WASM, dans un worker jetable, avec un pont SDK
-contrôlé et des limites. Un plugin n’est jamais importé dans le moteur JS du Core.
-
-## UI et tâches des modules (Phase 3)
-
-`@orkobi/sdk-ui` expose `Button`, `Field`, `Notice`, `AppIcon` et une seule feuille
-CSS native. Il est consommé par l’application ; le [guide UI](UI_SDK.md) décrit les
-règles pour les développeurs, plugins et IA, les thèmes et les icônes Papicons.
-Aucun framework CSS externe n’est utilisé.
-
-`@orkobi/sdk-types` exporte aussi `ModuleManifest`, `ModuleEntry`,
-`ModuleTaskDeclaration`, `ScheduleJob`, `JobSummary` et les états de tâche.
-`@orkobi/sdk-core` expose `ModuleTaskHandler`, `ModuleTaskExecution`, `TaskSignal`
-et le contrat `ModuleJobService`. Les handlers officiels conservent leur contrat
-asynchrone `ModuleTaskHandler`. Les extensions externes utilisent le contrat
-**synchrone** `PluginHandler`/`PluginSdk`, implémenté par le pont isolé de Phase 4 :
-identité, permissions, CRUD et jobs bornés au plugin et au contexte autorisé.
-Voir [PHASE_4.md](PHASE_4.md) pour les signatures, l’installation et l’exemple externe.
-Les plugins importent uniquement les types du SDK ; leurs imports runtime ne sont
-pas résolus dans le moteur isolé. Le frontend est déclaratif, rendu par l’hôte.
-
-`pnpm sdk:pack` fournit les quatre archives versionnées et leurs empreintes,
-`pnpm sdk:test` vérifie leur consommation hors workspace. Aucune publication
-sur un registre externe n’est effectuée. Les packages restent privés et expérimentaux.
-
-## Distribution par le Store (Phase 6)
-
-Le [Store](PHASE_6.md) distribue les mêmes paquets API 1 depuis des catalogues signés.
-Le SDK guest garde son périmètre sans réseau, fichiers, SQL ou API administrateur.
-Les nouveaux DTO de catalogue/revue et les comparateurs de version sont dans les
-contrats publics ; ils n'accordent aucun accès Store au plugin. Les archives locales
-SDK restent distinctes d'une publication npm, et le Store ne les publie pas.
-
-## Modules métier officiels (Phase 7)
-
-`BusinessPort` et `BusinessAttachment` sont des interfaces publiques de SDK Core
-pour les modules officiels de confiance ; les DTO et déclarations sont réexportés
-par SDK Types. `modules/business` consomme ces seuls exports publics pour ses
-règles pures. Le Core fournit le port dans une transaction autorisée : l'appelant
-ne choisit aucune organisation. Les permissions utilisent `orkobi.<module>:…`
-afin de rester distinctes des appartenances `members:*` du Core.
-
-Ce port n'est pas exposé au guest `PluginSdk` API 1. Ne jamais transmettre ces
-objets hôte à QuickJS ni contourner ses quotas. Les manifestes officiels métier
-n'exposent pas de CRUD générique ; les écritures passent par les transitions,
-révisions, clés d'idempotence et audits. Voir [PHASE_7.md](PHASE_7.md) pour les
-routes, règles, plafonds, limites fiscales et consignes des futurs prompts.
+Recettes actuelles : `pnpm sdk:test`, `pnpm plugin:build`, `pnpm plugin:validate`,
+suites `plugins.integration.mjs` et tests types. Cible : Contacts construit dans un
+dépôt externe uniquement sur les artefacts SDK, installé par le même mécanisme qu’un
+paquet communautaire, sans modification de Core/BFF/web et sans Store obligatoire.
+Le mock développeur ne prouve ni isolation réelle, ni transaction moteur.

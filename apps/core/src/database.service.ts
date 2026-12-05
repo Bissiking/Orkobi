@@ -36,6 +36,12 @@ export class CoreDatabase implements OnApplicationShutdown {
     return this.#database.jobs;
   }
 
+  dataEngine() {
+    if (!this.#database || this.#database.engine !== 'postgresql')
+      throw new ServiceUnavailableException();
+    return this.#database.data;
+  }
+
   /** Adaptateur Data Access borné aux tables détenues par le module appelant. */
   async dataAdapter(owner: ModuleDataOwner): Promise<DatabaseAdapter> {
     if (!this.#database || !(await this.#database.isReady()))

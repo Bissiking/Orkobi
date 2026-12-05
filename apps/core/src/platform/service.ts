@@ -1,3 +1,4 @@
+import { DataPlatformService } from '../data/service.js';
 import { BusinessService } from '../business/service.js';
 import { StoreService } from '../store/service.js';
 import { RuntimeDiagnostics } from '../diagnostics.js';
@@ -118,6 +119,7 @@ export class PlatformService {
   private passwordOperations = 0;
   constructor(
     @Inject(CoreDatabase) private readonly database: CoreDatabase,
+    @Inject(DataPlatformService) private readonly dataPlatform: DataPlatformService,
     @Inject(PLATFORM_CONFIG) private readonly config: PlatformConfig,
     @Inject(ModuleManager) private readonly moduleManager: ModuleManager,
     @Inject(ModuleDataService) private readonly moduleData: ModuleDataService,
@@ -193,6 +195,23 @@ export class PlatformService {
       };
     }
     const repository = await this.database.repository();
+    if (path === 'admin/data' && method === 'GET')
+      return { data: await this.dataPlatform.directory(request) };
+    if (/^admin\/data\/(validate|install|state|grants)$/u.test(path) && method === 'POST')
+      return { data: await this.dataPlatform.admin(path, request) };
+    const dataInvocation =
+      /^data\/([a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+)\/actions\/([a-z][a-zA-Z0-9_]{0,39})$/u.exec(
+        path,
+      );
+    if (dataInvocation && method === 'POST')
+      return {
+        data: await this.dataPlatform.invoke(
+          request,
+          dataInvocation[1]!,
+          dataInvocation[2]!,
+          request.body,
+        ),
+      };
     if (/^admin\/store(?:\/(?:review|install))?$/u.test(path)) {
       return {
         data: await this.store.execute(
@@ -558,6 +577,7 @@ export class PlatformService {
             if (orgMatch[2]) {
               const permissions = [
                 ...organizationPermissions,
+                ...(await this.dataPlatform.declaredPermissions(repo)),
                 ...(await repo.modules()).flatMap((module) =>
                   isModuleManifest(module.manifest)
                     ? module.manifest.permissions.map((permission) => permission.key)

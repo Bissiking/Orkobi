@@ -4,7 +4,7 @@
   "name": "@orkobi/database",
   "types": "./dist/index.d.ts",
   "type": "module",
-  "version": "0.3.0-dev.1",
+  "version": "0.3.0-dev.2",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
@@ -22,7 +22,8 @@
   "dependencies": {
     "@orkobi/contracts": "workspace:*",
     "mysql2": "3.24.6",
-    "pg": "8.23.1"
+    "pg": "8.23.1",
+    "@orkobi/sdk-data": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "24.19.2",

@@ -242,6 +242,9 @@ importers:
       '@orkobi/sdk-core':
         specifier: workspace:*
         version: link:../../sdk/core
+      '@orkobi/sdk-data':
+        specifier: workspace:*
+        version: link:../../sdk/data
       '@orkobi/sdk-types':
         specifier: workspace:*
         version: link:../../sdk/types
@@ -324,6 +327,12 @@ importers:
         specifier: 8.3.5
         version: 8.3.5(@types/node@24.19.2)
 
+  examples/contacts:
+    dependencies:
+      '@orkobi/sdk-data':
+        specifier: workspace:*
+        version: link:../../sdk/data
+
   examples/plugin-demo:
     devDependencies:
       '@orkobi/sdk-core':
@@ -340,6 +349,9 @@ importers:
       '@orkobi/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@orkobi/sdk-data':
+        specifier: workspace:*
+        version: link:../../sdk/data
       mysql2:
         specifier: 3.24.6
         version: 3.24.6(@types/node@24.19.2)
@@ -408,6 +420,8 @@ importers:
       '@orkobi/sdk-types':
         specifier: workspace:*
         version: link:../types
+
+  sdk/data: {}
 
   sdk/types:
     dependencies:

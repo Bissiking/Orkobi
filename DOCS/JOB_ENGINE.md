@@ -1,3 +1,7 @@
+> **Périmètre — 3 décembre 2026.** Guide opérationnel du code existant.
+> Les handlers officiels compilés sont une dette de transition ; les jobs doivent rejoindre le même contrat public isolé que les autres modules.
+> La [cible](ARCHITECTURE.md) et la [roadmap](ROADMAP.md) distinguent les futurs contrats de leur implémentation.
+
 # Services optionnels et Job Engine — Phase 3.3/3.4
 
 ## Exécution minimale
@@ -149,7 +153,10 @@ Les percentiles sont des microbenchmarks séquentiels locaux, pas une capacité 
 production. Mesurer le vrai débit avant d’augmenter le nombre de workers.
 Les premiers axes à suivre sont l’attente du verrou global d’administration,
 les readiness répétées et la croissance de l’historique ; aucune optimisation
-des autorisations ne doit introduire de cache de droits.
+des autorisations ne doit réutiliser une décision de droits périmée. Le cache
+technique actuel ne stocke aucune décision de sécurité ; les snapshots futurs de
+politique exigent la preuve d’actualité et la barrière définies dans
+[DATA/CONNECTIONS](DATA/CONNECTIONS.md) et [ODS](DATA/ODS.md).
 
 `pnpm infra:test` construit une pile isolée et exécute migrations et permissions SQL,
 les phases 1/2/3.1/3.2, puis `tests/jobs.integration.mjs` (BFF, deux Core, PostgreSQL)

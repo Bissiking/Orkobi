@@ -1,400 +1,120 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-29T09:46:42Z",
-  "title": "Design System: Orkobi",
+  "generatedAt": "2026-12-03T20:12:57Z",
+  "title": "Design Orkobi — environnement modulaire",
   "extensions": {
     "colorMeta": {
       "page": {
         "role": "neutral",
-        "displayName": "Fond froid",
-        "tonalRamp": [
-          "oklch(15% 0.0045 258.32)",
-          "oklch(26.43% 0.0045 258.32)",
-          "oklch(37.86% 0.0045 258.32)",
-          "oklch(49.29% 0.0045 258.32)",
-          "oklch(60.71% 0.0045 258.32)",
-          "oklch(72.14% 0.0045 258.32)",
-          "oklch(83.57% 0.0045 258.32)",
-          "oklch(95% 0.0045 258.32)"
-        ]
+        "displayName": "Fond froid"
       },
       "surface": {
         "role": "neutral",
-        "displayName": "Surface de travail",
-        "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26.43% 0.0000 0.00)",
-          "oklch(37.86% 0.0000 0.00)",
-          "oklch(49.29% 0.0000 0.00)",
-          "oklch(60.71% 0.0000 0.00)",
-          "oklch(72.14% 0.0000 0.00)",
-          "oklch(83.57% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
-        ]
+        "displayName": "Surface de travail"
       },
       "surface-soft": {
         "role": "neutral",
-        "displayName": "Surface douce",
-        "tonalRamp": [
-          "oklch(15% 0.0062 255.48)",
-          "oklch(26.43% 0.0062 255.48)",
-          "oklch(37.86% 0.0062 255.48)",
-          "oklch(49.29% 0.0062 255.48)",
-          "oklch(60.71% 0.0062 255.48)",
-          "oklch(72.14% 0.0062 255.48)",
-          "oklch(83.57% 0.0062 255.48)",
-          "oklch(95% 0.0062 255.48)"
-        ]
+        "displayName": "Surface douce"
       },
       "ink": {
         "role": "neutral",
-        "displayName": "Encre ardoise",
-        "tonalRamp": [
-          "oklch(15% 0.0459 260.05)",
-          "oklch(26.43% 0.0459 260.05)",
-          "oklch(37.86% 0.0459 260.05)",
-          "oklch(49.29% 0.0459 260.05)",
-          "oklch(60.71% 0.0459 260.05)",
-          "oklch(72.14% 0.0459 260.05)",
-          "oklch(83.57% 0.0459 260.05)",
-          "oklch(95% 0.0459 260.05)"
-        ]
+        "displayName": "Encre ardoise"
       },
       "muted": {
         "role": "neutral",
-        "displayName": "Encre secondaire",
-        "tonalRamp": [
-          "oklch(15% 0.0399 260.31)",
-          "oklch(26.43% 0.0399 260.31)",
-          "oklch(37.86% 0.0399 260.31)",
-          "oklch(49.29% 0.0399 260.31)",
-          "oklch(60.71% 0.0399 260.31)",
-          "oklch(72.14% 0.0399 260.31)",
-          "oklch(83.57% 0.0399 260.31)",
-          "oklch(95% 0.0399 260.31)"
-        ]
+        "displayName": "Encre secondaire"
       },
       "line": {
         "role": "neutral",
-        "displayName": "Trait de structure",
-        "tonalRamp": [
-          "oklch(15% 0.0126 255.51)",
-          "oklch(26.43% 0.0126 255.51)",
-          "oklch(37.86% 0.0126 255.51)",
-          "oklch(49.29% 0.0126 255.51)",
-          "oklch(60.71% 0.0126 255.51)",
-          "oklch(72.14% 0.0126 255.51)",
-          "oklch(83.57% 0.0126 255.51)",
-          "oklch(95% 0.0126 255.51)"
-        ]
+        "displayName": "Trait de structure"
       },
       "accent": {
         "role": "primary",
-        "displayName": "Bleu de gestion",
-        "tonalRamp": [
-          "oklch(15% 0.1661 261.66)",
-          "oklch(26.43% 0.1661 261.66)",
-          "oklch(37.86% 0.1661 261.66)",
-          "oklch(49.29% 0.1661 261.66)",
-          "oklch(60.71% 0.1661 261.66)",
-          "oklch(72.14% 0.1661 261.66)",
-          "oklch(83.57% 0.1661 261.66)",
-          "oklch(95% 0.1661 261.66)"
-        ]
+        "displayName": "Bleu de gestion"
       },
       "accent-hover": {
         "role": "primary",
-        "displayName": "Bleu de gestion au survol",
-        "tonalRamp": [
-          "oklch(15% 0.1442 261.80)",
-          "oklch(26.43% 0.1442 261.80)",
-          "oklch(37.86% 0.1442 261.80)",
-          "oklch(49.29% 0.1442 261.80)",
-          "oklch(60.71% 0.1442 261.80)",
-          "oklch(72.14% 0.1442 261.80)",
-          "oklch(83.57% 0.1442 261.80)",
-          "oklch(95% 0.1442 261.80)"
-        ]
+        "displayName": "Bleu de gestion au survol"
       },
       "accent-soft": {
         "role": "primary",
-        "displayName": "Bleu de sélection",
-        "tonalRamp": [
-          "oklch(15% 0.0174 264.49)",
-          "oklch(26.43% 0.0174 264.49)",
-          "oklch(37.86% 0.0174 264.49)",
-          "oklch(49.29% 0.0174 264.49)",
-          "oklch(60.71% 0.0174 264.49)",
-          "oklch(72.14% 0.0174 264.49)",
-          "oklch(83.57% 0.0174 264.49)",
-          "oklch(95% 0.0174 264.49)"
-        ]
+        "displayName": "Bleu de sélection"
       },
       "on-accent": {
         "role": "neutral",
-        "displayName": "Encre sur bleu",
-        "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26.43% 0.0000 0.00)",
-          "oklch(37.86% 0.0000 0.00)",
-          "oklch(49.29% 0.0000 0.00)",
-          "oklch(60.71% 0.0000 0.00)",
-          "oklch(72.14% 0.0000 0.00)",
-          "oklch(83.57% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
-        ]
+        "displayName": "Encre sur bleu"
       },
       "success": {
         "role": "neutral",
-        "displayName": "Vert de disponibilité",
-        "tonalRamp": [
-          "oklch(15% 0.0917 161.06)",
-          "oklch(26.43% 0.0917 161.06)",
-          "oklch(37.86% 0.0917 161.06)",
-          "oklch(49.29% 0.0917 161.06)",
-          "oklch(60.71% 0.0917 161.06)",
-          "oklch(72.14% 0.0917 161.06)",
-          "oklch(83.57% 0.0917 161.06)",
-          "oklch(95% 0.0917 161.06)"
-        ]
+        "displayName": "Vert de disponibilité"
       },
       "warning": {
         "role": "neutral",
-        "displayName": "Ambre de vigilance",
-        "tonalRamp": [
-          "oklch(15% 0.0922 71.58)",
-          "oklch(26.43% 0.0922 71.58)",
-          "oklch(37.86% 0.0922 71.58)",
-          "oklch(49.29% 0.0922 71.58)",
-          "oklch(60.71% 0.0922 71.58)",
-          "oklch(72.14% 0.0922 71.58)",
-          "oklch(83.57% 0.0922 71.58)",
-          "oklch(95% 0.0922 71.58)"
-        ]
+        "displayName": "Ambre de vigilance"
       },
       "warning-soft": {
         "role": "neutral",
-        "displayName": "Fond de vigilance",
-        "tonalRamp": [
-          "oklch(15% 0.0220 80.69)",
-          "oklch(26.43% 0.0220 80.69)",
-          "oklch(37.86% 0.0220 80.69)",
-          "oklch(49.29% 0.0220 80.69)",
-          "oklch(60.71% 0.0220 80.69)",
-          "oklch(72.14% 0.0220 80.69)",
-          "oklch(83.57% 0.0220 80.69)",
-          "oklch(95% 0.0220 80.69)"
-        ]
+        "displayName": "Fond de vigilance"
       },
       "ring": {
         "role": "primary",
-        "displayName": "Bleu de focus",
-        "tonalRamp": [
-          "oklch(15% 0.1691 261.27)",
-          "oklch(26.43% 0.1691 261.27)",
-          "oklch(37.86% 0.1691 261.27)",
-          "oklch(49.29% 0.1691 261.27)",
-          "oklch(60.71% 0.1691 261.27)",
-          "oklch(72.14% 0.1691 261.27)",
-          "oklch(83.57% 0.1691 261.27)",
-          "oklch(95% 0.1691 261.27)"
-        ]
+        "displayName": "Bleu de focus"
       },
       "dark-page": {
         "role": "neutral",
-        "displayName": "Fond froid — sombre",
-        "tonalRamp": [
-          "oklch(15% 0.0235 262.33)",
-          "oklch(26.43% 0.0235 262.33)",
-          "oklch(37.86% 0.0235 262.33)",
-          "oklch(49.29% 0.0235 262.33)",
-          "oklch(60.71% 0.0235 262.33)",
-          "oklch(72.14% 0.0235 262.33)",
-          "oklch(83.57% 0.0235 262.33)",
-          "oklch(95% 0.0235 262.33)"
-        ]
+        "displayName": "Fond froid — sombre"
       },
       "dark-surface": {
         "role": "neutral",
-        "displayName": "Surface de travail — sombre",
-        "tonalRamp": [
-          "oklch(15% 0.0289 261.42)",
-          "oklch(26.43% 0.0289 261.42)",
-          "oklch(37.86% 0.0289 261.42)",
-          "oklch(49.29% 0.0289 261.42)",
-          "oklch(60.71% 0.0289 261.42)",
-          "oklch(72.14% 0.0289 261.42)",
-          "oklch(83.57% 0.0289 261.42)",
-          "oklch(95% 0.0289 261.42)"
-        ]
+        "displayName": "Surface de travail — sombre"
       },
       "dark-surface-soft": {
         "role": "neutral",
-        "displayName": "Surface douce — sombre",
-        "tonalRamp": [
-          "oklch(15% 0.0340 260.85)",
-          "oklch(26.43% 0.0340 260.85)",
-          "oklch(37.86% 0.0340 260.85)",
-          "oklch(49.29% 0.0340 260.85)",
-          "oklch(60.71% 0.0340 260.85)",
-          "oklch(72.14% 0.0340 260.85)",
-          "oklch(83.57% 0.0340 260.85)",
-          "oklch(95% 0.0340 260.85)"
-        ]
+        "displayName": "Surface douce — sombre"
       },
       "dark-ink": {
         "role": "neutral",
-        "displayName": "Encre ardoise — sombre",
-        "tonalRamp": [
-          "oklch(15% 0.0179 261.34)",
-          "oklch(26.43% 0.0179 261.34)",
-          "oklch(37.86% 0.0179 261.34)",
-          "oklch(49.29% 0.0179 261.34)",
-          "oklch(60.71% 0.0179 261.34)",
-          "oklch(72.14% 0.0179 261.34)",
-          "oklch(83.57% 0.0179 261.34)",
-          "oklch(95% 0.0179 261.34)"
-        ]
+        "displayName": "Encre ardoise — sombre"
       },
       "dark-muted": {
         "role": "neutral",
-        "displayName": "Encre secondaire — sombre",
-        "tonalRamp": [
-          "oklch(15% 0.0341 258.37)",
-          "oklch(26.43% 0.0341 258.37)",
-          "oklch(37.86% 0.0341 258.37)",
-          "oklch(49.29% 0.0341 258.37)",
-          "oklch(60.71% 0.0341 258.37)",
-          "oklch(72.14% 0.0341 258.37)",
-          "oklch(83.57% 0.0341 258.37)",
-          "oklch(95% 0.0341 258.37)"
-        ]
+        "displayName": "Encre secondaire — sombre"
       },
       "dark-line": {
         "role": "neutral",
-        "displayName": "Trait de structure — sombre",
-        "tonalRamp": [
-          "oklch(15% 0.0407 258.33)",
-          "oklch(26.43% 0.0407 258.33)",
-          "oklch(37.86% 0.0407 258.33)",
-          "oklch(49.29% 0.0407 258.33)",
-          "oklch(60.71% 0.0407 258.33)",
-          "oklch(72.14% 0.0407 258.33)",
-          "oklch(83.57% 0.0407 258.33)",
-          "oklch(95% 0.0407 258.33)"
-        ]
+        "displayName": "Trait de structure — sombre"
       },
       "dark-accent": {
         "role": "primary",
-        "displayName": "Bleu de gestion — sombre",
-        "tonalRamp": [
-          "oklch(15% 0.1126 263.36)",
-          "oklch(26.43% 0.1126 263.36)",
-          "oklch(37.86% 0.1126 263.36)",
-          "oklch(49.29% 0.1126 263.36)",
-          "oklch(60.71% 0.1126 263.36)",
-          "oklch(72.14% 0.1126 263.36)",
-          "oklch(83.57% 0.1126 263.36)",
-          "oklch(95% 0.1126 263.36)"
-        ]
+        "displayName": "Bleu de gestion — sombre"
       },
       "dark-accent-hover": {
         "role": "primary",
-        "displayName": "Bleu de gestion au survol — sombre",
-        "tonalRamp": [
-          "oklch(15% 0.0799 264.34)",
-          "oklch(26.43% 0.0799 264.34)",
-          "oklch(37.86% 0.0799 264.34)",
-          "oklch(49.29% 0.0799 264.34)",
-          "oklch(60.71% 0.0799 264.34)",
-          "oklch(72.14% 0.0799 264.34)",
-          "oklch(83.57% 0.0799 264.34)",
-          "oklch(95% 0.0799 264.34)"
-        ]
+        "displayName": "Bleu de gestion au survol — sombre"
       },
       "dark-accent-soft": {
         "role": "primary",
-        "displayName": "Bleu de sélection — sombre",
-        "tonalRamp": [
-          "oklch(15% 0.0635 263.29)",
-          "oklch(26.43% 0.0635 263.29)",
-          "oklch(37.86% 0.0635 263.29)",
-          "oklch(49.29% 0.0635 263.29)",
-          "oklch(60.71% 0.0635 263.29)",
-          "oklch(72.14% 0.0635 263.29)",
-          "oklch(83.57% 0.0635 263.29)",
-          "oklch(95% 0.0635 263.29)"
-        ]
+        "displayName": "Bleu de sélection — sombre"
       },
       "dark-on-accent": {
         "role": "neutral",
-        "displayName": "Encre sur bleu — sombre",
-        "tonalRamp": [
-          "oklch(15% 0.0593 259.52)",
-          "oklch(26.43% 0.0593 259.52)",
-          "oklch(37.86% 0.0593 259.52)",
-          "oklch(49.29% 0.0593 259.52)",
-          "oklch(60.71% 0.0593 259.52)",
-          "oklch(72.14% 0.0593 259.52)",
-          "oklch(83.57% 0.0593 259.52)",
-          "oklch(95% 0.0593 259.52)"
-        ]
+        "displayName": "Encre sur bleu — sombre"
       },
       "dark-success": {
         "role": "neutral",
-        "displayName": "Vert de disponibilité — sombre",
-        "tonalRamp": [
-          "oklch(15% 0.0807 162.45)",
-          "oklch(26.43% 0.0807 162.45)",
-          "oklch(37.86% 0.0807 162.45)",
-          "oklch(49.29% 0.0807 162.45)",
-          "oklch(60.71% 0.0807 162.45)",
-          "oklch(72.14% 0.0807 162.45)",
-          "oklch(83.57% 0.0807 162.45)",
-          "oklch(95% 0.0807 162.45)"
-        ]
+        "displayName": "Vert de disponibilité — sombre"
       },
       "dark-warning": {
         "role": "neutral",
-        "displayName": "Ambre de vigilance — sombre",
-        "tonalRamp": [
-          "oklch(15% 0.0952 78.34)",
-          "oklch(26.43% 0.0952 78.34)",
-          "oklch(37.86% 0.0952 78.34)",
-          "oklch(49.29% 0.0952 78.34)",
-          "oklch(60.71% 0.0952 78.34)",
-          "oklch(72.14% 0.0952 78.34)",
-          "oklch(83.57% 0.0952 78.34)",
-          "oklch(95% 0.0952 78.34)"
-        ]
+        "displayName": "Ambre de vigilance — sombre"
       },
       "dark-warning-soft": {
         "role": "neutral",
-        "displayName": "Fond de vigilance — sombre",
-        "tonalRamp": [
-          "oklch(15% 0.0251 71.75)",
-          "oklch(26.43% 0.0251 71.75)",
-          "oklch(37.86% 0.0251 71.75)",
-          "oklch(49.29% 0.0251 71.75)",
-          "oklch(60.71% 0.0251 71.75)",
-          "oklch(72.14% 0.0251 71.75)",
-          "oklch(83.57% 0.0251 71.75)",
-          "oklch(95% 0.0251 71.75)"
-        ]
+        "displayName": "Fond de vigilance — sombre"
       },
       "dark-ring": {
         "role": "primary",
-        "displayName": "Bleu de focus — sombre",
-        "tonalRamp": [
-          "oklch(15% 0.1126 263.36)",
-          "oklch(26.43% 0.1126 263.36)",
-          "oklch(37.86% 0.1126 263.36)",
-          "oklch(49.29% 0.1126 263.36)",
-          "oklch(60.71% 0.1126 263.36)",
-          "oklch(72.14% 0.1126 263.36)",
-          "oklch(83.57% 0.1126 263.36)",
-          "oklch(95% 0.1126 263.36)"
-        ]
+        "displayName": "Bleu de focus — sombre"
       }
     },
     "typographyMeta": {
@@ -431,6 +151,11 @@
         "name": "reduced-motion",
         "value": "animation: none !important; transition: none !important; scroll-behavior: auto !important",
         "purpose": "Préférence système prefers-reduced-motion: reduce."
+      },
+      {
+        "name": "skeleton-pulse",
+        "value": "1.2s ease-in-out infinite",
+        "purpose": "Squelette applicatif existant ; supprimé en mouvement réduit. Aucun nouvel export SDK."
       }
     ],
     "breakpoints": [
@@ -458,31 +183,31 @@
       "kind": "button",
       "refersTo": "button-primary",
       "description": "Action principale disponible.",
-      "html": "<button class=\"ds-primary\">Explorer les modules</button>",
-      "css": ".ds-primary{font-family:'Manrope Variable',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:40px;padding:10px 15px;font-size:11px;font-weight:650;border:1px solid var(--line,#e0e6ee);border-radius:6px;cursor:pointer;transition:background-color 160ms ease-out;background:var(--accent,#2458bb);border-color:var(--accent,#2458bb);color:var(--on-accent,#fff);}.ds-primary:hover{background:var(--accent-hover,#1c479a);border-color:var(--accent-hover,#1c479a);}.ds-primary:focus-visible{outline:3px solid var(--ring,#437ce4);outline-offset:3px;}"
+      "html": "<button type=\"button\" class=\"ds-primary\">Explorer les modules</button>",
+      "css": ".ds-primary{font-family:'Manrope Variable',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:40px;padding:10px 15px;font-size:11px;font-weight:650;border:1px solid var(--line,#e0e6ee);border-radius:6px;cursor:pointer;transition:background-color 160ms ease-out;background:var(--accent,#2458bb);border-color:var(--accent,#2458bb);color:var(--on-accent,#fff);}.ds-primary:hover{background:var(--accent-hover,#1c479a);border-color:var(--accent-hover,#1c479a);}.ds-primary:focus-visible{outline:3px solid var(--ring,#437ce4);outline-offset:3px;}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}"
     },
     {
       "name": "Bouton secondaire",
       "kind": "button",
       "refersTo": "button-secondary",
       "description": "Navigation ou action secondaire.",
-      "html": "<button class=\"ds-secondary\">Découvrir les organisations</button>",
-      "css": ".ds-secondary{font-family:'Manrope Variable',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:40px;padding:10px 15px;font-size:11px;font-weight:650;border:1px solid var(--line,#e0e6ee);border-radius:6px;cursor:pointer;transition:background-color 160ms ease-out;background:var(--surface,#fff);color:var(--ink,#223047);}.ds-secondary:hover{background:var(--surface-soft,#f1f4f8);}.ds-secondary:focus-visible{outline:3px solid var(--ring,#437ce4);outline-offset:3px;}"
+      "html": "<button type=\"button\" class=\"ds-secondary\">Découvrir les organisations</button>",
+      "css": ".ds-secondary{font-family:'Manrope Variable',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:40px;padding:10px 15px;font-size:11px;font-weight:650;border:1px solid var(--line,#e0e6ee);border-radius:6px;cursor:pointer;transition:background-color 160ms ease-out;background:var(--surface,#fff);color:var(--ink,#223047);}.ds-secondary:hover{background:var(--surface-soft,#f1f4f8);}.ds-secondary:focus-visible{outline:3px solid var(--ring,#437ce4);outline-offset:3px;}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}"
     },
     {
       "name": "Action indisponible",
       "kind": "button",
       "refersTo": "button-disabled",
-      "description": "Création future avec explication associée.",
-      "html": "<div class=\"ds-unavailable\"><button class=\"ds-disabled\" disabled aria-describedby=\"ds-disabled-note\">Créer une organisation</button><small id=\"ds-disabled-note\">La création sera disponible ultérieurement.</small></div>",
-      "css": ".ds-disabled{font-family:'Manrope Variable',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:40px;padding:10px 15px;font-size:11px;font-weight:650;border:1px solid var(--line,#e0e6ee);border-radius:6px;cursor:pointer;transition:background-color 160ms ease-out;background:var(--surface-soft,#f1f4f8);color:var(--ink,#223047);opacity:.65;cursor:not-allowed;}.ds-unavailable small{font-family:'Manrope Variable',sans-serif;display:block;margin-top:12px;color:var(--muted,#627087);font-size:10px;}.ds-disabled:focus-visible{outline:3px solid var(--ring,#437ce4);outline-offset:3px;}"
+      "description": "Aperçu d’une action indisponible dans son contexte, sans promesse de fonctionnalité future.",
+      "html": "<div class=\"ds-unavailable\"><button type=\"button\" class=\"ds-disabled\" disabled aria-describedby=\"ds-disabled-note\">Action indisponible</button><small id=\"ds-disabled-note\">Cette action n’est pas disponible dans ce contexte.</small></div>",
+      "css": ".ds-disabled{font-family:'Manrope Variable',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:40px;padding:10px 15px;font-size:11px;font-weight:650;border:1px solid var(--line,#e0e6ee);border-radius:6px;cursor:pointer;transition:background-color 160ms ease-out;background:var(--surface-soft,#f1f4f8);color:var(--ink,#223047);opacity:.65;cursor:not-allowed;}.ds-unavailable small{font-family:'Manrope Variable',sans-serif;display:block;margin-top:12px;color:var(--muted,#627087);font-size:10px;}.ds-disabled:focus-visible{outline:3px solid var(--ring,#437ce4);outline-offset:3px;}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}"
     },
     {
       "name": "Recherche",
       "kind": "input",
       "refersTo": "search-field",
       "description": "Recherche de modules dans le catalogue.",
-      "html": "<label class=\"ds-search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" aria-label=\"Rechercher un module\" placeholder=\"Contacts, projets, documents…\"></label>",
+      "html": "<label class=\"ds-search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" aria-label=\"Rechercher un module\" placeholder=\"Rechercher…\"></label>",
       "css": ".ds-search{font-family:'Manrope Variable',sans-serif;display:flex;align-items:center;gap:10px;background:var(--surface,#fff);border:1px solid var(--line,#e0e6ee);border-radius:7px;padding:0 12px;min-height:40px;width:300px;max-width:100%;color:var(--muted,#627087);}.ds-search:focus-within{outline:3px solid var(--ring,#437ce4);outline-offset:2px;}.ds-search input{font-family:'Manrope Variable',sans-serif;min-width:0;width:100%;border:0;outline:none;color:var(--ink,#223047);background:transparent;padding:10px 0;font-size:11px;}.ds-search input::placeholder{color:var(--muted,#627087);opacity:1;}"
     },
     {
@@ -491,7 +216,7 @@
       "refersTo": "navigation-active",
       "description": "Destination courante du rail ou du tiroir.",
       "html": "<nav aria-label=\"Navigation\"><a class=\"ds-nav\" href=\"#overview\" aria-current=\"page\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1z\"/></svg>Vue d’ensemble</a></nav>",
-      "css": ".ds-nav{font-family:'Manrope Variable',sans-serif;display:flex;align-items:center;gap:12px;min-height:43px;padding:10px 12px;border-radius:7px;color:var(--accent,#2458bb);background:var(--accent-soft,#eaf0fc);font-size:12px;font-weight:600;text-decoration:none;transition:background-color 160ms ease-out,color 160ms ease-out;}.ds-nav:hover{background:var(--accent-soft,#eaf0fc);color:var(--accent,#2458bb);}.ds-nav:focus-visible{outline:3px solid var(--ring,#437ce4);outline-offset:3px;}"
+      "css": ".ds-nav{font-family:'Manrope Variable',sans-serif;display:flex;align-items:center;gap:12px;min-height:43px;padding:10px 12px;border-radius:7px;color:var(--accent,#2458bb);background:var(--accent-soft,#eaf0fc);font-size:12px;font-weight:600;text-decoration:none;transition:background-color 160ms ease-out,color 160ms ease-out;}.ds-nav:hover{background:var(--accent-soft,#eaf0fc);color:var(--accent,#2458bb);}.ds-nav:focus-visible{outline:3px solid var(--ring,#437ce4);outline-offset:3px;}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}"
     },
     {
       "name": "Badge de préparation",
@@ -505,8 +230,8 @@
       "name": "Carte module",
       "kind": "card",
       "refersTo": "module-card",
-      "description": "Présentation honnête d’un module prévu.",
-      "html": "<article class=\"ds-card\"><div class=\"ds-card-icon\"><svg width=\"23\" height=\"23\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/></svg></div><div class=\"ds-card-title\"><h3>Contacts</h3><span class=\"ds-card-badge\">À venir</span></div><p>Retrouvez les personnes et les structures avec lesquelles vous travaillez.</p></article>",
+      "description": "Aperçu statique de présentation ; les états et actions réels proviennent du registre autorisé.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-icon\"><svg width=\"23\" height=\"23\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/></svg></div><div class=\"ds-card-title\"><h3>Module</h3><span class=\"ds-card-badge\">À venir</span></div><p>La disponibilité et les actions dépendent du contexte autorisé.</p></article>",
       "css": ".ds-card{font-family:'Manrope Variable',sans-serif;background:var(--surface,#fff);color:var(--ink,#223047);border:1px solid var(--line,#e0e6ee);border-radius:12px;padding:22px;max-width:350px;}.ds-card-icon{color:var(--accent,#2458bb);width:38px;height:38px;display:flex;align-items:center;margin-bottom:12px;}.ds-card-title{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;}.ds-card h3{margin:0;font-size:12px;font-weight:750;line-height:1.6;}.ds-card p{font-size:11px;margin:10px 0 0;line-height:1.8;color:var(--muted,#627087);}.ds-card-badge{background:var(--surface-soft,#f1f4f8);color:var(--muted,#627087);border-radius:4px;padding:4px 7px;font-size:9px;font-weight:600;}"
     },
     {
@@ -520,38 +245,10 @@
   ],
   "narrative": {
     "northStar": "Un espace de gestion clair",
-    "overview": "Orkobi emploie les repères familiers d’un tableau de bord de gestion : rail de navigation, barre de contexte et surfaces structurées. Le bleu signale les actions et les sélections ; l’encre ardoise, les bordures fines et les fonds froids organisent la lecture. La densité reste contenue, sans effets décoratifs dominants.\n\nCe système décrit le shell réellement construit dans `apps/web`, après revue du rendu ordinateur et mobile. Odoo et Microsoft Business Central sont les repères de clarté confirmés, sans reprise de leur identité. Les états de préparation, les modules futurs et les services HTTP sont présentés explicitement ; ces surfaces ne prouvent pas la disponibilité de parcours métier.",
-    "keyCharacteristics": [
-      "Une seule famille typographique, Manrope, avec des graisses hiérarchisées.",
-      "Des surfaces plates, séparées par la couleur et des bordures fines.",
-      "Un bleu fonctionnel partagé par les actions, les icônes et la sélection.",
-      "Des thèmes clair, sombre et système ; du français par défaut et de l’anglais."
-    ],
-    "rules": [
-      {
-        "name": "The Functional Blue Rule",
-        "body": "Réserver le bleu aux actions, à la sélection, au focus et aux pictogrammes qui orientent la lecture.",
-        "section": "colors"
-      },
-      {
-        "name": "The Flat Surface Rule",
-        "body": "Séparer les régions par les fonds et les bordures ; le shell actuel n’utilise aucune ombre portée.",
-        "section": "elevation"
-      }
-    ],
-    "dos": [
-      "Do utiliser les variables sémantiques de couleur pour que chaque surface suive le thème.",
-      "Do conserver un titre clair, une description courte et des actions portant des verbes explicites.",
-      "Do accompagner les couleurs d’état d’un texte et préserver les indicateurs de focus.",
-      "Do utiliser les SVG existants et la marque vectorielle Orkobi ; conserver Manrope auto-hébergée.",
-      "Do présenter les fonctions indisponibles avec leur état de préparation et une explication."
-    ],
-    "donts": [
-      "Don’t présenter les cartes de modules à venir comme des actions d’installation ou des modules actifs.",
-      "Don’t simuler une organisation, un utilisateur connecté, des statistiques ou des données métier.",
-      "Don’t figer une couleur claire dans un composant qui doit suivre le thème sombre.",
-      "Don’t remplacer les contrôles natifs accessibles par des imitations purement visuelles.",
-      "Don’t faire des petites tailles de métadonnées une règle pour le texte courant des futurs écrans."
-    ]
+    "overview": "Un espace de gestion clair, familier et dense avec mesure : Manrope Variable\nauto-hébergée, bleu fonctionnel, encre ardoise, surfaces plates et bordures fines,\nmarque géométrique, sans ombres décoratives. Thèmes clair, sombre et système,\nFR par défaut et EN disponibles. Les composants consomment les tokens sémantiques ;\nla couleur d’état est toujours accompagnée d’un texte. Les anciennes tailles\ncompactes ne doivent pas être généralisées au texte courant. Ne pas changer\narbitrairement la palette, la marque ou l’échelle visuelle.",
+    "keyCharacteristics": [],
+    "rules": [],
+    "dos": [],
+    "donts": []
   }
 }

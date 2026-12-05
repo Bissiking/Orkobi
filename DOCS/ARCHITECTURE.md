@@ -1,138 +1,133 @@
-<!-- DOCS/ARCHITECTURE.md -->
+# Architecture cible — Platform First
 
-# Architecture des fondations
+> Complément DEV du 3 décembre : le [noyau Contacts](DEV_PLATFORM_FIRST.md)
+> décrit le sous-ensemble implémenté et ses limites ; les cibles générales et
+> constats antérieurs ci-dessous ne valent pas comme statut de ce nouveau noyau.
 
-## Responsabilités
+Statut : exigences du brief + propositions de conception `draft-1`, 3 décembre 2026. **Non implémentée.** L’[audit](AUDIT_PLATFORM_FIRST.md) décrit l’existant.
 
-Le **Core** est l'autorité : identité vérifiée, organisation active,
-permissions, orchestration et accès aux ressources. Son socle HTTP NestJS existe
-dans `apps/core`, sans dépendance NestJS dans les contrats. Il fournit la vitalité,
-la readiness SQL, les erreurs, la corrélation, les en-têtes de sécurité et OpenAPI.
-La [Phase 1](PHASE_1.md) ajoute installation, identité locale, sessions,
-organisations, rôles, permissions et audit. La [Phase 2](PHASE_2.md) ajoute le
-Module Manager, le Capability Registry, le Data Access Manager et le module
-officiel `orkobi.demo`. Identité, organisation, permissions et capabilities sont
-raccordées au SDK. La [Phase 4](PHASE_4.md) ajoute le format des plugins tiers,
-leur installation, le moteur QuickJS/WASM et le stockage contrôlé de leurs ressources.
-Le [guide Core](CORE.md) décrit ses points d'entrée et ses limites.
+## Fondations et frontières
 
-**`lib/`** regroupe les mécanismes internes. Le package `contracts` n'accède à
-aucune base. `identity` décrit les appartenances et la paire OIDC `issuer/subject`,
-sans authentification. `security` évalue des rôles fournis par une source de
-confiance. `database` décrit le travail transactionnel futur. `events` décrit un
-transport futur, sans imposer de broker.
+Le Core doit pouvoir être compilé, installé, administré et exploité sans module
+métier. Il possède identité, organisations, sessions, rôles, permissions, audit,
+registres de modules/capacités/connexions, jobs et services techniques.
+Les modules possèdent leurs règles, ressources, migrations et interfaces.
+Les modules officiels et communautaires utilisent les mêmes contrats publics.
+Le SDK constitue une frontière d’API ; l’environnement isolé et le pont contrôlé
+constituent la frontière d’exécution. Un export TypeScript n’isole pas du code.
 
-**`sdk/`** expose des types sélectionnés et les interfaces d'une façade liée à
-une organisation. Il ne réexporte ni SQL, ni transaction, ni données OIDC internes.
-`apps/core/src/services` fournit l'adaptateur de façade et les jetons d'injection.
-Le module autonome conserve des fournisseurs `unavailable` ; l'application
-enregistre les fournisseurs persistants de Phase 1. Le Core doit authentifier et
-autoriser le contexte avant de créer une façade, puis les services revérifient
-les droits à chaque opération. La factory n'authentifie personne.
+## Chaîne logique et contrat transversal
 
-Les **modules** portent les fonctionnalités métier. Depuis la Phase 2, le Core
-synchronise ses manifestes officiels dans un registre, contrôle compatibilité,
-dépendances et capabilities, et borne l'accès aux données de module par
-organisation. Aucun chargeur dynamique de modules tiers ni Store n'est construit
-par ce bootstrap.
-
-## Frontend et BFF
-
-`apps/web` fournit le shell React/Vite : routes, préférences locales, thèmes
-et traductions. Le navigateur contacte uniquement le BFF via `/api` sur sa
-propre origine. En développement, Vite relaie ces requêtes au BFF local.
-
-`apps/bff` est une application NestJS distincte. Elle interroge les sondes internes
-du Core, expose le bootstrap de schéma 2 et relaie une liste fermée de routes
-authentifiées sous `/api/platform`. Seuls les cookies Orkobi et le jeton CSRF
-nécessaires sont transmis ; aucun cookie tiers, Authorization ou en-tête de proxy
-utilisateur n'est relayé. Elle sert aussi le frontend compilé et les routes SPA.
-
-Les types et validateurs HTTP sont neutres dans `lib/contracts/src/http.ts` ;
-aucune dépendance NestJS n'est introduite dans les bibliothèques ou le frontend.
-La version web au build et les métadonnées BFF proviennent de la racine.
-Le [guide frontend/BFF](FRONTEND_BFF.md) décrit les échanges et leurs limites.
-
-## Dépendances
-
-```text
-contracts ← identity ← security
-    ↑──────────────────────┘
-    ├──── database
-    ├──── events
-    └──── sdk-types ← sdk-core
+```mermaid
+flowchart TD
+  M[Modules / Low-Code / No-Code] --> A[ODA — SDK public]
+  subgraph Core
+    G[ODG — orchestration unique]
+    S1[ODS — contrôle de la requête normalisée]
+    T[Interpréteur et transformations ODP]
+    S2[ODS — contrôle du plan produit]
+    E[ODE — pools, adaptateurs, exécution]
+    G --> S1 --> T --> S2 --> E
+  end
+  A --> G
+  E --> D[Adaptateurs vers destinations SQL / documentaires / clé-valeur]
+  P[ODP — contrat versionné transversal] -.-> A
+  P -.-> G
+  P -.-> T
+  P -.-> E
 ```
 
-Les flèches vont du consommateur vers sa dépendance. Toutes les dépendances internes
-utilisent `workspace:*`. Les packages applicatifs futurs peuvent consommer `lib/` ;
-les modules doivent consommer les contrats publics du SDK.
-Le SDK dépend des types neutres de `contracts`, jamais d'un pilote ou framework.
+Les deux étapes ODS utilisent la même autorité de sécurité. Ce diagramme décrit
+l’ordre logique des contrôles, pas des appels où ODS invoquerait le planner ou ODE.
+ODG orchestre chaque étape une seule fois ; un changement de révision exige une
+replanification bornée ou un refus, jamais une boucle ouverte. Les résultats reviennent par
+ODE → ODG → ODA. L’interpréteur est un mécanisme interne, pas une sixième brique
+publique. ODP est la spécification, pas le moteur qui l’interprète.
+Ces briques ne prescrivent aucun découpage en microservices. ODS est privilégié
+à l’intérieur d’ODG ; aucun aller-retour réseau obligatoire pour chaque contrôle.
 
-## Organisation et autorisation
+| Brique             | Possède                                                  | Ne décide pas                                   |
+| ------------------ | -------------------------------------------------------- | ----------------------------------------------- |
+| [ODA](DATA/ODA.md) | Construction déclarative, types et résultats SDK         | Secrets, stockage physique, autorisation finale |
+| [ODG](DATA/ODG.md) | Contexte fiable, résolution persistante, orchestration   | Règles métier du module                         |
+| [ODP](DATA/ODP.md) | Grammaire, sémantique, types et erreurs versionnés       | Choix d’un pilote ou exécution                  |
+| [ODE](DATA/ODE.md) | Pools, traduction native, opérations et migrations       | Destination arbitraire, permissions métier      |
+| [ODS](DATA/ODS.md) | Analyse préalable, autorisation de la demande et du plan | Confiance liée à l’origine officielle           |
 
-`OrganizationContext` porte un utilisateur et une organisation ; le futur Core
-doit établir ce contexte à partir de son authentification. Un objet TypeScript
-fourni par un appelant ne prouve aucune identité ni autorisation.
+## Contrôle et planification
 
-`evaluateAuthorization` exige une appartenance active pour cet utilisateur dans
-cette organisation, puis un rôle attribué de cette même organisation et une
-permission exactement égale. Aucun wildcard ou rôle administrateur implicite.
-Les utilisateurs et organisations désactivés devront être rejetés par le Core
-avant cette évaluation. Les rôles et appartenances ne doivent jamais provenir
-directement d'un module ou d'un client non fiable.
+Le Core lie l’identité utilisateur/organisation/module au point d’entrée.
+ODG vérifie le contrat et normalise la requête ; ODS autorise cette requête.
+L’interpréteur produit un plan borné avec capacités/garanties et provenance de
+chaque opération. ODS autorise toutes ses opérations, y compris les actions
+internes d’émulation, sur la même identité et affectation. ODE consomme un plan
+lié aux révisions de politique, structure et affectation. Un changement avant
+exécution provoque une nouvelle validation ou un refus. Voir [ODS](DATA/ODS.md).
 
-Les identifiants sont des chaînes marquées par catégorie pour éviter les confusions
-à la compilation. `createId` valide seulement une valeur non vide sans espaces
-périphériques. Le futur émetteur d'identifiants devra garantir leur unicité et les
-contraintes en base ; aucun générateur ou stockage n'est simulé.
+## Stockage et cohérence
 
-## Données et événements
+Les ressources déclarent profils et capacités ; l’administrateur approuve une
+résolution compatible. Plusieurs connexions et plusieurs connexions d’un même
+moteur sont prévues. Une affectation persistante détermine une seule destination
+pour un périmètre. Une panne ne modifie jamais cette affectation.
+Une installation simple conserve une seule base compatible.
 
-L'accès SQL brut appartient exclusivement à `lib/database`. Une transaction reçoit
-obligatoirement un contexte et fournit des requêtes paramétrées. L'adaptateur devra
-appliquer réellement l'isolation par organisation, les commits et les rollbacks.
-L'interface `PostgreSqlAdapter` prépare ce point d'extension sans implémenter
-l'accès métier. Depuis la [0.4](INFRASTRUCTURE.md), `PostgreSqlDatabase` ouvre
-un pool interne pour les migrations et la readiness. Les comptes migration et
-Core sont distincts. La Phase 1 ajoute `PlatformRepository`, des transactions
-internes et des requêtes contextualisées, autorisées par le Core. La FK des rôles
-impose la même organisation pour une appartenance et son rôle. L'isolation est
-applicative ; aucune RLS ni implémentation de l'adaptateur SQL générique n'est
-annoncée. Aucun SQL n'est exposé au SDK.
-Le type générique des lignes ne remplace pas une validation des résultats SQL.
+Le stockage technique du Core reste distinct des ressources métier. La prise en
+charge SQL actuelle n’est pas une preuve du protocole universel futur.
+La matrice dépend du moteur/version/configuration/adaptateur et de tests.
+Une transaction cible initiale ne traverse qu’une seule connexion ; aucune
+atomicité multi-moteur n’est annoncée. Audit, idempotence et données nécessitant
+l’atomicité doivent rester colocalisés ou disposer d’un protocole démontré avant
+extraction. Voir [connexions](DATA/CONNECTIONS.md) et [migrations](DATA/MIGRATIONS.md).
 
-Les événements portent un identifiant, une version, une organisation, un module
-source et une date. Le futur transport devra vérifier le contexte, les droits et
-la correspondance d'organisation à la publication comme à la réception. Livraison,
-ordre, retries, outbox et persistance restent à définir.
+## Interfaces, API et distribution
 
-## Choix techniques
+Le shell et le BFF chargent des déclarations validées et autorisées, sans table
+métier à recompiler pour chaque module. Pas de JS/CSS/HTML tiers arbitraire dans
+le shell authentifié ; le rendu déclaratif existant sert de socle à étendre.
+Les jobs, événements, API et appels inter-modules passent par les contrats publics
+et un contexte contrôlé. Le bus d’événements reste à concevoir.
 
-ESM est conservé avec `type: module`, `NodeNext` et une cible explicite ES2022.
-Les exports n'autorisent que le point d'entrée public. Un seul artefact ESM est
-produit ; `import()` et le chargement synchrone `require()` des modules actuels
-ont été vérifiés sous Node 22.22.2. Il n'y a pas de compilation CommonJS distincte.
-L'ajout futur d'un await au niveau module imposerait de réexaminer `require()`.
+Le Store indépendant propose des sources de paquets ; il n’intervient jamais
+dans la décision courante de session ou de droit. Voir [SDK](SDK.md),
+[modules](MODULES.md), [frontend/BFF](FRONTEND_BFF.md) et [Store](STORE.md).
 
-La configuration stricte commune ajoute les vérifications d'accès indexés, des
-propriétés optionnelles et des imports de types. Le compilateur vérifie aussi les
-déclarations des dépendances (`skipLibCheck` n'est pas activé).
+## Décisions et progression
 
-TypeScript 6.0.3 remplace 7.0.2, incompatible avec les peer dependencies du linter
-disponible. Les versions des outils sont exactes et le lockfile est versionné.
-Les tests reposent sur `node:test`, sans framework de test ; PostgreSQL réel est
-exercé par les suites d'intégration Docker.
+La cible est contractuelle. Découpage en packages, formats exacts, contrôles de
+cache et évolution QuickJS sont des [propositions à valider](DECISIONS.md).
+La [stratégie incrémentale](REFACTORING.md) conserve les données et le code ;
+la [roadmap](ROADMAP.md) impose une preuve Contacts avant toute extraction générale.
 
-Références : [packages et exports Node.js](https://nodejs.org/api/packages.html)
-et [mode NodeNext de TypeScript](https://www.typescriptlang.org/tsconfig/module.html).
+## Dépendances autorisées et amorçage du Core
 
-## Frontières réelles
+Le contrat ODP (types, schémas, erreurs et codecs purs) ne dépend ni du Core,
+ni d’ODA, d’ODG, d’ODS, d’ODE, de React ou d’un pilote. ODA dépend de ce contrat
+et d’un port de transport. ODS dépend du contrat et de ports internes de lecture
+de politique ; il n’appelle ni ODA, ni ODG, ni ODE pour s’autoriser lui-même.
+Le planner reçoit capacités/affectations validées en entrée ; ODE reçoit un plan
+approuvé et n’appelle pas ODG pour en fabriquer un autre. ODG compose ces services.
+Les adaptateurs ne remontent pas vers le SDK ou les modules. Cette règle porte sur
+les dépendances runtime ; les échanges de résultats ne sont pas un cycle d’imports.
 
-Les interfaces et les exports de packages organisent le code mais ne constituent
-pas une frontière d'exécution. Un module exécuté dans le même processus peut
-accéder aux ressources du processus. La validation des entrées et les contrôles
-d'accès de la plateforme sont présents en Phase 1.
-Les plugins tiers utilisent désormais la frontière QuickJS/WASM dans un worker
-jetable et un pont RPC avec contexte établi par le Core. Ils n’ont pas d’accès
-direct à SQL, au réseau ou au système. Les pages frontend sont déclaratives.
-Voir les garanties et limites dans [PHASE_4.md](PHASE_4.md).
+Les dépôts techniques du Core assurent l’amorçage des identités, politiques,
+connexions, affectations et historiques. Ils ne passent pas par un manifeste de
+module ou une autorisation ODS qui dépendrait des mêmes données encore indisponibles.
+Ce chemin technique interne, minimal et contrôlé n’est accessible à aucun module,
+officiel ou communautaire. Il ne permet pas de faire passer des ressources métier
+pour des ressources techniques. Réutiliser des adaptateurs internes n’impose pas
+d’appliquer le cycle ODA des modules à la lecture des métadonnées de contrôle.
+
+Les migrations et mutations du registre de connexions exigent un accès technique
+existant pour créer une future affectation ; cette asymétrie d’amorçage doit être
+testée sur un Core vide, sans Store ni module. Les transitions ODS/planner/ODE
+restent bornées : une traduction native ne peut ajouter une ressource ou un effet
+sémantique après le dernier contrôle ODS.
+
+## Limites non résolues par le découpage en cinq noms
+
+Le modèle ne résout pas encore l’atomicité audit/données sur deux destinations,
+la révocation jusqu’au commit distant, l’extension transactionnelle du guest ni
+la complétude du rendu déclaratif. Ce sont des conditions d’acceptation, pas des
+propriétés acquises par l’architecture. Voir [la revue critique](CRITIQUE_PLATFORM_FIRST.md)
+et les décisions D03/D05/D06/D16–D22 dans [DECISIONS](DECISIONS.md).

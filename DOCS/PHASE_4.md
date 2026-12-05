@@ -1,3 +1,9 @@
+> **Statut documentaire — 3 décembre 2026.** Guide du patrimoine antérieur à
+> Platform First, conservé pour le code actuel. Pour tout nouveau développement,
+> suivre [l’architecture cible](ARCHITECTURE.md), [les directives](../AGENTS.md)
+> et [la transition](REFACTORING.md). Les contrats/limites ci-dessous ne prouvent
+> pas la cible et ne justifient pas de nouveaux couplages officiels privilégiés.
+
 # Phase 4 — extensions et SDK
 
 La plateforme accepte désormais des **paquets de plugins externes** versionnés,
@@ -63,9 +69,9 @@ extraire, script d’installation, URL de téléchargement ou SQL libre.
 Le schéma d’une table logique est `orkobi_ext_<identifiant avec points remplacés
 par underscores>`, suivi du nom d’entité. Exemple :
 `orkobi_ext_community_cards.cards`. Le Core stocke réellement ces ressources dans
-`orkobi_core.plugin_records`, avec filtres indissociables **plugin + organisation
+`orkobi_core.plugin_records`, avec filtres indissociables \*\*plugin + organisation
 
-- entité**. Il ne crée pas de table SQL arbitraire ni de compte SQL pour un plugin.
+- entité\*\*. Il ne crée pas de table SQL arbitraire ni de compte SQL pour un plugin.
   Ce contrat évite un privilège DDL dans le serveur HTTP et prépare les autres
   adaptateurs SQL. Les noms des tables logiques ne constituent pas un accès SQL.
 

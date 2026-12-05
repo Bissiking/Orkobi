@@ -6,6 +6,69 @@ Chaque intervention doit ajouter une entrée datée avec les fichiers concernés
 les raisons des changements, les validations exécutées et les limites restantes.
 Les modifications en cours restent dans « Non publié » jusqu'à une version décidée.
 
+## Non publié — développement Platform First / Contacts — 2026-12-03
+
+- Premier parcours réel Contacts → ODA → ODG/ODS → ODP → ODE → PostgreSQL :
+  paquet `examples/contacts` sans dépendance Core, SDK public `@orkobi/sdk-data`,
+  installation locale générique, ressources déclarées et migrations indépendantes.
+- Contrats fermés `odp/1`, résolutions persistantes et matrice exécutable pour huit
+  capacités PostgreSQL. Isolation, droits métier/champs, contrôle des effets réels,
+  lots bornés, audit de réussite et idempotence dans la même transaction.
+- Cache de permissions avec génération/barrière SQL et invalidation entre instances ;
+  révocation à l’admission, lots déjà admis bornés. Journal séparé des échecs et
+  `outcome_unknown` si un résultat peut être déjà commité.
+- Environnement rétabli à `0.3.0-dev.2` : manifests privés et images cohérents,
+  installation gelée, aucune dépendance externe ni Impeccable mis à jour. Nouvelles
+  migrations techniques append-only, historiques et modules existants conservés.
+- Recettes réelles PostgreSQL, MariaDB et MySQL, SDK hors workspace, plugins et Store
+  locaux. Détails et résultats dans les [preuves DEV](DOCS/DEV_PLATFORM_FIRST_PROOFS.md) ;
+  installation et garanties dans le [guide](DOCS/DEV_PLATFORM_FIRST.md).
+- Core encore couplé aux anciens modules ; UI déclarative, adoption CRM, NoSQL et
+  plusieurs connexions restent à construire. Aucun registre Internet, commit ou déploiement.
+
+## Non publié — revue critique Platform First — 2026-12-03
+
+- [Rapport critique](DOCS/CRITIQUE_PLATFORM_FIRST.md) : six risques élevés et neuf
+  autres constats, avec corrections documentaires et décisions D16–D23 ouvertes.
+  Aucune faisabilité transactionnelle, révocation jusqu’au commit ou universalité
+  SQL/NoSQL considérée acquise par le seul découpage en cinq composants.
+- Amorçage sans boucle ODS, autorisation des effets natifs, acteur/rejeu idempotent,
+  scope de migration partagé et exemples de manifeste précisés. Schéma de matrice
+  lié à ODP et preuve exigée aussi pour `Unsupported`, sans état positif ajouté.
+- Séquence proposée révisée : essais runtime/transaction, amorçage et UI Contacts
+  dès PF2 ; première tranche PostgreSQL puis qualification des trois SQL avant PF9.
+  Les choix restent soumis à l’initiateur, sans mandat de développement implicite.
+- Sidecar `.impeccable/design.json` régénéré au schéma existant, sans mise à jour
+  d’Impeccable et sans modification de DESIGN.md ou du code applicatif. Anciens briefs
+  cachés contextualisés ; palette, provenance et preuves historiques préservées.
+- [Diagnostic outillage](DOCS/DIAGNOSTIC_OUTILLAGE.md) : DNS échoue dans le sandbox
+  mais fonctionne hors sandbox, registre HTTP 200 via curl ; installation automatique
+  pnpm et compilateur absent distingués du bump partiel commité dans `4433d02`.
+  Aucune correction de réseau, dépendance, configuration ou version appliquée.
+- Vérifications documentaires et limites dans le rapport ; aucun commit, SQL réel,
+  test navigateur applicatif, push, tag, publication ou déploiement.
+
+## Non publié — refonte documentaire Platform First — 2026-12-03
+
+- Audit du code et tableau des écarts : dépendances métier compilées, contrats
+  fermés, port officiel privilégié, migrations globales et connexion unique.
+- Directives, produit, design et cahier des charges révisés ; architecture cible
+  ODA/ODG/ODP/ODE/ODS, sécurité, manifestes, connexions, migrations, modules et Store
+  documentés. Aucune brique cible présentée comme déjà implémentée.
+- Matrice machine documentaire de 85 capacités et six profils non qualifiés,
+  soit 510 résultats `Unknown`, avec schéma et règles de qualification.
+- Roadmap incrémentale et stratégie de conservation/adoption, Contacts premier
+  parcours indépendant ; questions techniques et gouvernance laissées explicites.
+- Douze textes remplacés archivés avec empreintes ; guides antérieurs contextualisés,
+  rapports historiques inchangés. [Index](DOCS/README.md),
+  [audit](DOCS/AUDIT_PLATFORM_FIRST.md), [bilan des fichiers et vérifications](DOCS/REVIEW_PLATFORM_FIRST.md).
+- `pnpm check` et `pnpm typecheck` tentés et échoués : dépendances indisponibles
+  via DNS npm, versions racine `0.3.0-dev.2`/17 manifests enfants `0.3.0-dev.1`
+  divergentes, `tsc` introuvable. Aucun succès de tests applicatifs déduit.
+  Contrôles documentaires détaillés dans le bilan.
+- Aucun code, SQL, dépendance déclarée, configuration d’exécution ou version modifié ;
+  aucun commit, changement de branche, tag, push, publication ou déploiement.
+
 ## Non publié — 0.3.0-dev.1 — 2026-11-03
 
 ### Reprise UX — 2026-11-05
