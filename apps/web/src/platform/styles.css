@@ -490,21 +490,6 @@
 .icon-button {
   min-width: 40px;
 }
-.business-unsaved {
-  display: inline-flex;
-  margin-inline-start: 8px;
-  padding: 3px 8px;
-  border-radius: 4px;
-  color: var(--warning);
-  background: var(--warning-soft);
-  font-size: 12px;
-}
-.business-error-summary:empty {
-  display: none;
-}
-.business-error-summary {
-  margin-bottom: 20px;
-}
 .platform-form fieldset {
   min-width: 0;
 }

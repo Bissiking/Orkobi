@@ -7,7 +7,7 @@ import { runPlugin } from '../apps/core/dist/plugins/sandbox.js';
 import { isPluginArtifact } from '../lib/contracts/dist/index.js';
 import { pluginDigest } from '../apps/core/dist/plugins/manager.js';
 const manifest = JSON.parse(
-  await readFile(new URL('../examples/plugin-demo/manifest.json', import.meta.url), 'utf8'),
+  await readFile(new URL('./fixtures/plugin/manifest.json', import.meta.url), 'utf8'),
 );
 const options = (code) => ({
   code,

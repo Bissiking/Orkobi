@@ -1,3 +1,4 @@
+import { retiredMigrationChecksums, validateMigrationHistory } from './migration-history.js';
 import { createHash } from 'node:crypto';
 import type { PoolConnection } from 'mysql2/promise';
 import type { SqlEngine } from './connection.js';
@@ -78,15 +79,6 @@ export const mysqlMigrations: readonly MySqlMigration[] = Object.freeze([
       table(
         'orkobi_core__organization_modules',
         `organization_id ${uuid} NOT NULL,module_id ${key} NOT NULL,enabled boolean NOT NULL DEFAULT true,enabled_at ${created},PRIMARY KEY(organization_id,module_id),INDEX org_modules_active(module_id,enabled),FOREIGN KEY(organization_id) REFERENCES orkobi_core__organizations(id),FOREIGN KEY(module_id) REFERENCES orkobi_core__modules(id)`,
-      ),
-    ],
-  },
-  {
-    id: '0004_module_demo',
-    statements: [
-      table(
-        'orkobi_demo__notes',
-        `id ${uuid} PRIMARY KEY,organization_id ${uuid} NOT NULL,title varchar(120) NOT NULL,content text NOT NULL DEFAULT (''),created_by ${uuid},created_at ${created},updated_at ${created},INDEX notes_org(organization_id,created_at),FOREIGN KEY(organization_id) REFERENCES orkobi_core__organizations(id),FOREIGN KEY(created_by) REFERENCES orkobi_core__users(id)`,
       ),
     ],
   },
@@ -173,27 +165,6 @@ export const mysqlMigrations: readonly MySqlMigration[] = Object.freeze([
     ],
   },
   {
-    id: '0011_business',
-    statements: [
-      table(
-        'orkobi_business__records',
-        `id ${uuid} PRIMARY KEY,organization_id ${uuid} NOT NULL,module_id ${key} NOT NULL,entity varchar(60) NOT NULL,data json NOT NULL,state varchar(30) NOT NULL,reference_key varchar(200) CHARACTER SET ascii COLLATE ascii_bin,amount_minor bigint NOT NULL DEFAULT 0,parent_id ${uuid},revision integer NOT NULL DEFAULT 1,created_by ${uuid} NOT NULL,created_at ${created},updated_at ${created},UNIQUE(organization_id,id),UNIQUE(organization_id,module_id,entity,reference_key),INDEX business_scope(organization_id,module_id,entity,id),INDEX business_parent(organization_id,parent_id,state),FOREIGN KEY(organization_id) REFERENCES orkobi_core__organizations(id),FOREIGN KEY(module_id) REFERENCES orkobi_core__modules(id),FOREIGN KEY(created_by) REFERENCES orkobi_core__users(id),FOREIGN KEY(organization_id,parent_id) REFERENCES orkobi_business__records(organization_id,id),CHECK(revision>0),CHECK(JSON_TYPE(data)='OBJECT')`,
-      ),
-      table(
-        'orkobi_business__counters',
-        `organization_id ${uuid} NOT NULL,series varchar(40) NOT NULL,counter integer NOT NULL,PRIMARY KEY(organization_id,series),FOREIGN KEY(organization_id) REFERENCES orkobi_core__organizations(id),CHECK(counter>0)`,
-      ),
-      table(
-        'orkobi_business__operations',
-        `organization_id ${uuid} NOT NULL,user_id ${uuid} NOT NULL,operation_key ${uuid} NOT NULL,request_hash char(64) NOT NULL,result json NOT NULL,PRIMARY KEY(organization_id,user_id,operation_key),FOREIGN KEY(organization_id) REFERENCES orkobi_core__organizations(id),FOREIGN KEY(user_id) REFERENCES orkobi_core__users(id)`,
-      ),
-      table(
-        'orkobi_business__attachments',
-        `record_id ${uuid} PRIMARY KEY,organization_id ${uuid} NOT NULL,content_base64 longtext NOT NULL,sha256 char(64) NOT NULL,size integer NOT NULL,media_type varchar(80) NOT NULL,FOREIGN KEY(organization_id,record_id) REFERENCES orkobi_business__records(organization_id,id),CHECK(size BETWEEN 1 AND 49152)`,
-      ),
-    ],
-  },
-  {
     id: '0012_data_platform',
     // ODP adapter remains unavailable on these engines; no business structures are faked.
     statements: [
@@ -210,6 +181,17 @@ export const mysqlMigrations: readonly MySqlMigration[] = Object.freeze([
       "ALTER TABLE orkobi_core__data_protocol_state ADD COLUMN adapter_revision varchar(20) NOT NULL DEFAULT 'none'",
     ],
   },
+  {
+    id: '0014_core_only',
+    statements: [
+      'ALTER TABLE orkobi_core__modules ADD COLUMN retired boolean NOT NULL DEFAULT false',
+      'UPDATE orkobi_core__modules SET enabled=false,retired=true',
+      'UPDATE orkobi_core__organization_modules SET enabled=false',
+      'UPDATE orkobi_core__plugins SET installed=false',
+      "UPDATE orkobi_core__roles SET permissions=JSON_MERGE_PRESERVE(JSON_ARRAY(),IF(JSON_CONTAINS(permissions,JSON_QUOTE('organization:read')),JSON_ARRAY('organization:read'),JSON_ARRAY()),IF(JSON_CONTAINS(permissions,JSON_QUOTE('organization:write')),JSON_ARRAY('organization:write'),JSON_ARRAY()),IF(JSON_CONTAINS(permissions,JSON_QUOTE('members:read')),JSON_ARRAY('members:read'),JSON_ARRAY()),IF(JSON_CONTAINS(permissions,JSON_QUOTE('members:write')),JSON_ARRAY('members:write'),JSON_ARRAY()),IF(JSON_CONTAINS(permissions,JSON_QUOTE('roles:write')),JSON_ARRAY('roles:write'),JSON_ARRAY()),IF(JSON_CONTAINS(permissions,JSON_QUOTE('audit:read')),JSON_ARRAY('audit:read'),JSON_ARRAY()),IF(JSON_CONTAINS(permissions,JSON_QUOTE('modules:read')),JSON_ARRAY('modules:read'),JSON_ARRAY()),IF(JSON_CONTAINS(permissions,JSON_QUOTE('modules:write')),JSON_ARRAY('modules:write'),JSON_ARRAY()))",
+      "UPDATE orkobi_core__jobs SET status='suspended' WHERE status NOT IN ('succeeded','cancelled','failed','suspended')",
+    ],
+  },
 ]);
 export const mysqlChecksum = (migration: MySqlMigration) =>
   createHash('sha256').update(JSON.stringify(migration.statements)).digest('hex');
@@ -220,14 +202,13 @@ interface History {
   state: string;
 }
 function validateHistory(rows: History[], expected: readonly MySqlMigration[]) {
-  for (const [i, row] of rows.entries())
-    if (
-      row.state !== 'applied' ||
-      expected[i]?.id !== row.id ||
-      mysqlChecksum(expected[i]!) !== row.checksum
-    )
-      throw new Error('Historique SQL incomplet ou incompatible.');
+  return validateMigrationHistory(
+    rows,
+    expected.map((m) => ({ id: m.id, checksum: mysqlChecksum(m) })),
+    retiredMigrationChecksums.mysql,
+  );
 }
+
 export async function mysqlSchemaIsCurrent(
   client: PoolConnection,
   engine: SqlEngine,
@@ -236,16 +217,35 @@ export async function mysqlSchemaIsCurrent(
     sql: `SELECT id,checksum,state FROM ${historyTable} ORDER BY id`,
     timeout: 2000,
   });
-  validateHistory(rows as History[], mysqlMigrations);
+  const appliedCount = validateHistory(rows as History[], mysqlMigrations);
   const [metadata] = await client.query({
     sql: 'SELECT engine FROM orkobi_core__engine_metadata WHERE singleton=true',
     timeout: 2000,
   });
   return (
-    (rows as History[]).length === mysqlMigrations.length &&
+    appliedCount === mysqlMigrations.length &&
     (metadata as { engine: string }[])[0]?.engine === engine
   );
 }
+async function revokeRetiredTables(client: PoolConnection): Promise<void> {
+  // A DB-scoped migrator can enumerate tables, but may not see other accounts' grants.
+  const [legacyTables] = await client.query(
+    "SELECT TABLE_NAME AS table_name FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND (TABLE_NAME LIKE 'orkobi_business%' OR TABLE_NAME='orkobi_demo__notes')",
+  );
+  for (const row of legacyTables as { table_name: string }[]) {
+    if (!/^(orkobi_business__[a-z_]+|orkobi_demo__notes)$/u.test(row.table_name))
+      throw new Error('Invalid retired table.');
+    try {
+      await client.query(
+        `REVOKE ALL PRIVILEGES ON \`${client.config.database}\`.\`${row.table_name}\` FROM 'orkobi_app'@'%'`,
+      );
+    } catch (error) {
+      if (!error || typeof error !== 'object' || !('errno' in error) || error.errno !== 1147)
+        throw error;
+    }
+  }
+}
+
 /** DDL non transactionnel : journal préalable durable et refus d'un lot partiel, sans reprise implicite. */
 export async function applyMySqlMigrations(
   client: PoolConnection,
@@ -261,7 +261,7 @@ export async function applyMySqlMigrations(
       `CREATE TABLE IF NOT EXISTS ${historyTable}(id varchar(80) CHARACTER SET ascii PRIMARY KEY,checksum char(64) NOT NULL,state varchar(20) NOT NULL,applied_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)) ENGINE=InnoDB`,
     );
     const [rows] = await client.query(`SELECT id,checksum,state FROM ${historyTable} ORDER BY id`);
-    validateHistory(rows as History[], expected);
+    const appliedCount = validateHistory(rows as History[], expected);
     if ((rows as History[]).length) {
       const [metadata] = await client.query(
         'SELECT engine FROM orkobi_core__engine_metadata WHERE singleton=true',
@@ -270,7 +270,7 @@ export async function applyMySqlMigrations(
         throw new Error('Historique du moteur incompatible.');
     }
     const applied = [];
-    for (const migration of expected.slice((rows as History[]).length)) {
+    for (const migration of expected.slice(appliedCount)) {
       await client.query(`INSERT INTO ${historyTable}(id,checksum,state) VALUES(?,?,'applying')`, [
         migration.id,
         mysqlChecksum(migration),
@@ -281,6 +281,7 @@ export async function applyMySqlMigrations(
           'INSERT INTO orkobi_core__engine_metadata(singleton,engine) VALUES(true,?)',
           [engine],
         );
+      if (migration.id === '0014_core_only') await revokeRetiredTables(client);
       await client.query(`UPDATE ${historyTable} SET state='applied' WHERE id=?`, [migration.id]);
       applied.push(migration.id);
     }
@@ -294,11 +295,7 @@ export async function applyMySqlMigrations(
       for (const sql of migration.statements) {
         const name = /^CREATE TABLE (\w+)/u.exec(sql)?.[1];
         if (!name || reads.includes(name)) continue;
-        const rights = [
-          'orkobi_core__audit_events',
-          'orkobi_business__operations',
-          'orkobi_business__attachments',
-        ].includes(name)
+        const rights = ['orkobi_core__audit_events'].includes(name)
           ? 'SELECT, INSERT'
           : 'SELECT, INSERT, UPDATE';
         await client.query(
@@ -306,7 +303,6 @@ export async function applyMySqlMigrations(
         );
       }
     for (const name of [
-      'orkobi_demo__notes',
       'orkobi_core__plugin_records',
       'orkobi_core__mfa_factors',
       'orkobi_core__mfa_recovery_codes',
@@ -317,6 +313,7 @@ export async function applyMySqlMigrations(
       await client.query(
         `GRANT DELETE ON \`${client.config.database}\`.\`${name}\` TO 'orkobi_app'@'%'`,
       );
+    await revokeRetiredTables(client);
     return applied;
   } finally {
     await client.query("SELECT RELEASE_LOCK(SHA2(CONCAT(DATABASE(),':migration'),256))");

@@ -1,8 +1,8 @@
 # Manifestes — déclaration et résolution
 
-> État DEV : un sous-ensemble `odp/1` existe désormais pour Contacts/PostgreSQL ;
-> voir le [guide d’implémentation](../DEV_PLATFORM_FIRST.md). Les statuts
-> `draft-1` ci-dessous concernent la cible complète, pas l’absence de ce pilote.
+> **6 décembre 2026 : Core sans application.** Les anciens pilotes et modules métier
+> ont été retirés. Voir le [Core courant](../PLATFORM/CORE.md) et les paquets futurs ;
+> les contrats généraux ci-dessous ne promettent pas une application embarquée.
 
 Statut : proposition de contrats `draft-1`, non implémentée. Les manifestes plugins
 API 1 actuels restent inchangés ; aucune conversion automatique n’est livrée.
@@ -46,7 +46,7 @@ Extrait JSON illustratif (pas un paquet installable) :
 ```json
 {
   "schemaVersion": "draft-1",
-  "moduleId": "example.contacts",
+  "moduleId": "example.records",
   "version": "0.1.0",
   "compatibility": {
     "core": "RANGE_TO_VALIDATE",
@@ -55,7 +55,7 @@ Extrait JSON illustratif (pas un paquet installable) :
   },
   "resources": [
     {
-      "id": "contacts",
+      "id": "records",
       "scope": "organization",
       "profile": "relational",
       "structureVersion": 1,
@@ -69,12 +69,12 @@ Extrait JSON illustratif (pas un paquet installable) :
     }
   ],
   "operations": [
-    { "resource": "contacts", "operation": "read", "permission": "example.contacts:read" }
+    { "resource": "records", "operation": "read", "permission": "example.records:read" }
   ],
-  "permissions": [{ "key": "example.contacts:read", "description": "Lire les contacts" }],
+  "permissions": [{ "key": "example.records:read", "description": "Lire les records" }],
   "requirements": [
     {
-      "resource": "contacts",
+      "resource": "records",
       "capability": "crud.read",
       "required": true,
       "acceptedStates": ["Native", "Translated"],

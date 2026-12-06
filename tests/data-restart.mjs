@@ -29,29 +29,29 @@ async function call(path, body) {
   return data;
 }
 await call('login', {
-  email: 'contacts.owner@example.org',
+  email: 'data.owner@example.org',
   password: 'A long secret passphrase 2026!',
 });
 const session = await call('session'),
-  organization = session.organizations.find((o) => o.name === 'Contacts A');
+  organization = session.organizations.find((o) => o.name === 'Data A');
 assert.ok(organization);
 await call(`organizations/${organization.id}/select`, {});
-const result = await call('data/orkobi.contacts/actions/execute', {
+const result = await call('data/test.records/actions/execute', {
   batch: {
     protocol: 'odp/1',
     operations: [
       {
         operation: 'read',
-        resource: 'contacts',
+        resource: 'entries',
         select: ['displayName'],
-        filters: [{ field: 'displayName', eq: 'Durable contact' }],
+        filters: [{ field: 'displayName', eq: 'Durable record' }],
         limit: 10,
       },
     ],
   },
 });
 assert.equal(result.ok, true);
-assert.ok(result.value.results[0].rows.some((r) => r.values.displayName === 'Durable contact'));
+assert.ok(result.value.results[0].rows.some((r) => r.values.displayName === 'Durable record'));
 process.stdout.write(
-  'Contacts: module, permissions, binding and rows survived real container recreation.\n',
+  'ODP fixture: module, permissions, binding and rows survived real container recreation.\n',
 );

@@ -4,7 +4,7 @@ import { loadDatabaseConfig, compileMySql } from '../lib/database/dist/index.js'
 import { CapabilityRegistry } from '../apps/core/dist/modules/capability-registry.js';
 import { ModuleManager } from '../apps/core/dist/modules/manager.js';
 import { RuntimeDiagnostics } from '../apps/core/dist/diagnostics.js';
-import { demoManifest } from '../modules/demo/dist/index.js';
+import demoManifest from './fixtures/module.json' with { type: 'json' };
 
 test('configuration SQL : moteur inconnu et identifiant dangereux refusés sans reflet du secret', () => {
   for (const env of [{ DB_ENGINE: 'invalid' }, { DB_ENGINE: 'mysql', DB_NAME: 'secret`name' }])
@@ -20,7 +20,7 @@ test('configuration SQL : moteur inconnu et identifiant dangereux refusés sans 
 test('valeurs liées : contenu ISO préservé, paramètres réordonnés et JSON sérialisé', () => {
   const value = '2026-11-03T10:00:00.000Z';
   const result = compileMySql(
-    'INSERT INTO orkobi_demo.notes (id,title,organization_id) VALUES ($3,$1,$2)',
+    'INSERT INTO orkobi_test.entries (id,title,organization_id) VALUES ($3,$1,$2)',
     [value, 'org', 'id'],
   );
   assert.deepEqual(result.values, ['id', value, 'org']);

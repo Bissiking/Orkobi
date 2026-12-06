@@ -86,24 +86,6 @@ try {
   assert.match(await page.text(), /<div id="root">/u);
   assert.equal((await (await probe(url, '/api/bootstrap', 200)).json()).core.status, 'ok');
 
-  if (process.env.PHASE7_BROWSER === 'true') {
-    await new Promise((resolve, reject) => {
-      const browser = spawn(process.execPath, ['tests/browser/phase7.mjs'], {
-        cwd: root,
-        stdio: 'inherit',
-        env: {
-          ...process.env,
-          BUSINESS_BROWSER_URL: url,
-          BUSINESS_BROWSER_OUTPUT: fileURLToPath(new URL('browser/', directory)),
-        },
-      });
-      browser.once('error', reject);
-      browser.once('close', (code) =>
-        code === 0 ? resolve() : reject(new Error('Recette navigateur Phase 7 en échec.')),
-      );
-    });
-  }
-
   // Une donnée témoin technique ; aucune donnée métier ni accès à une base existante.
   await compose([
     'exec',
@@ -142,9 +124,39 @@ try {
     });
     child.once('error', reject);
     child.once('close', (code) =>
-      code === 0 ? resolve() : reject(new Error('Contacts persistence after recreation failed.')),
+      code === 0
+        ? resolve()
+        : reject(new Error('ODP fixture persistence after recreation failed.')),
     );
   });
+
+  await compose([
+    'run',
+    '--rm',
+    '--no-deps',
+    'test-db',
+    'node',
+    '--test',
+    'tests/legacy-migrations.integration.mjs',
+  ]);
+
+  if (process.env.CORE_BROWSER === 'true') {
+    await new Promise((resolve, reject) => {
+      const browser = spawn(process.execPath, ['tests/browser/core-foundation.mjs'], {
+        cwd: root,
+        stdio: 'inherit',
+        env: {
+          ...process.env,
+          CORE_BROWSER_URL: newUrl,
+          CORE_BROWSER_OUTPUT: fileURLToPath(new URL('browser/', directory)),
+        },
+      });
+      browser.once('error', reject);
+      browser.once('close', (code) =>
+        code === 0 ? resolve() : reject(new Error('Core browser validation failed.')),
+      );
+    });
+  }
 
   const value = await compose(
     [
@@ -178,7 +190,8 @@ try {
           'service_restart',
           'container_recreation',
           'volume_persistence',
-          'contacts_data_module_persistence',
+          'odp_fixture_persistence',
+          'legacy_data_preserved_and_quarantined',
         ],
       },
       null,

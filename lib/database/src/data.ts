@@ -44,6 +44,7 @@ export interface StoredDataModule {
   readonly artifact: DataArtifact;
   readonly digest: string;
   readonly enabled: boolean;
+  readonly retired: boolean;
 }
 export interface DataResourceGrant {
   readonly resource: string;
@@ -73,7 +74,7 @@ export class DataControlRepository {
   async module(id: string): Promise<StoredDataModule | undefined> {
     return (
       await this.client.query<StoredDataModule>(
-        'SELECT id,artifact,digest,enabled FROM orkobi_data.modules WHERE id=$1',
+        'SELECT id,artifact,digest,enabled,retired FROM orkobi_data.modules WHERE id=$1',
         [id],
       )
     ).rows[0];
@@ -81,7 +82,7 @@ export class DataControlRepository {
   async modules() {
     return (
       await this.client.query<StoredDataModule>(
-        'SELECT id,artifact,digest,enabled FROM orkobi_data.modules ORDER BY id',
+        'SELECT id,artifact,digest,enabled,retired FROM orkobi_data.modules WHERE NOT retired ORDER BY id',
       )
     ).rows;
   }
@@ -110,6 +111,7 @@ export class DataControlRepository {
   async stage(artifact: DataArtifact, actorId: string, connectionId: string) {
     const previous = await this.module(artifact.manifest.moduleId),
       digest = dataDigest(artifact);
+    if (previous?.retired) throw new DataFault('binding_conflict');
     if (previous) {
       if (
         previous.digest !== digest ||
@@ -151,7 +153,8 @@ export class DataControlRepository {
     );
   }
   async activate(id: string, organizationId: string, enabled: boolean) {
-    if (!(await this.module(id))) throw new DataFault('invalid_request');
+    if (!(await this.module(id)) || (await this.module(id))?.retired)
+      throw new DataFault('invalid_request');
     const bindings = await this.bindings(id);
     if (enabled && (!bindings.length || bindings.some((b) => b.state !== 'applied')))
       throw new DataFault('migration_required');
@@ -461,7 +464,8 @@ export async function migrateDataModule(
     await c.query('SELECT pg_advisory_xact_lock(1869769583,2)');
     const control = new DataControlRepository(c),
       stored = await control.module(moduleId);
-    if (!stored || stored.digest !== expectedDigest) throw new DataFault('binding_conflict');
+    if (!stored || stored.retired || stored.digest !== expectedDigest)
+      throw new DataFault('binding_conflict');
     const artifact = parseArtifact(stored.artifact),
       bindings = await control.bindings(moduleId),
       applied: string[] = [];

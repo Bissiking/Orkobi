@@ -1,4 +1,3 @@
-import { publicBusinessDetails } from '@orkobi/contracts';
 import {
   Controller,
   Get,
@@ -48,10 +47,6 @@ export class BffPlatformController {
       !/^(?:admin\/data(?:\/(?:validate|install|state|grants))?|data\/[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+\/actions\/[a-z][a-zA-Z0-9_]{0,39})$/u.test(
         path,
       ) &&
-      !/^admin\/store(?:\/(?:review|install))?$/u.test(path) &&
-      !/^(?:business(?:\/[a-z]+(?:\/[a-z_]+(?:\/[a-f0-9-]{36}(?:\/[a-z_]+)?)?)?)?|admin\/business\/grants)$/u.test(
-        path,
-      ) &&
       !pathPattern.test(path) &&
       !/^(?:jobs(?:\/[a-f0-9-]{36}\/(?:retry|cancel))?|admin\/runtime)$/u.test(path)
     )
@@ -80,26 +75,15 @@ export class BffPlatformController {
     }
     try {
       const target = new URL(`/platform/${path}`, this.config.coreUrl);
-      if (method === 'GET' && path.startsWith('business/') && request.query.cursor !== undefined) {
-        if (
-          typeof request.query.cursor !== 'string' ||
-          !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u.test(request.query.cursor)
-        ) {
-          const { BadRequestException } = await import('@nestjs/common');
-          throw new BadRequestException();
-        }
-        target.searchParams.set('cursor', request.query.cursor);
-      }
+
       const upstream = await fetch(target, {
         method,
         headers,
         ...(method === 'POST' ? { body: JSON.stringify(request.body) } : {}),
         signal: AbortSignal.timeout(
-          path.startsWith('admin/store')
-            ? Math.max(15000, this.config.coreTimeoutMs)
-            : path.startsWith('oidc/')
-              ? Math.max(20000, this.config.coreTimeoutMs)
-              : this.config.coreTimeoutMs,
+          path.startsWith('oidc/')
+            ? Math.max(20000, this.config.coreTimeoutMs)
+            : this.config.coreTimeoutMs,
         ),
         redirect: 'error',
       });
@@ -124,12 +108,7 @@ export class BffPlatformController {
         // Le BFF conserve sa propre corrélation et son filtre d'erreurs expurgé.
         const { HttpException } = await import('@nestjs/common');
         throw new HttpException(
-          (path.startsWith('business') &&
-          payload &&
-          typeof payload === 'object' &&
-          'error' in payload
-            ? publicBusinessDetails(payload.error)
-            : null) ?? 'Opération refusée.',
+          'Opération refusée.',
           [400, 401, 403, 404, 409, 429, 503].includes(upstream.status) ? upstream.status : 503,
         );
       }

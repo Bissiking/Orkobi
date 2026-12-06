@@ -1,8 +1,4 @@
 import { DataPlatformService } from '../data/service.js';
-import { BusinessService } from '../business/service.js';
-import { StoreService } from '../store/service.js';
-import { STORE_CONFIG } from '../store/config.js';
-import type { StoreRepositoryConfig } from '@orkobi/store';
 import { RuntimeDiagnostics } from '../diagnostics.js';
 import { PluginManager } from '../plugins/manager.js';
 import { Module } from '@nestjs/common';
@@ -50,7 +46,6 @@ export class CoreServicesModule {
     platform: PlatformConfig = localPlatformConfig,
     jobs: JobConfig = defaultJobConfig,
     cache: CacheConfig = { redisUrl: undefined },
-    store: readonly StoreRepositoryConfig[] = [],
   ): DynamicModule {
     return {
       module: CoreServicesModule,
@@ -66,10 +61,7 @@ export class CoreServicesModule {
         CapabilityRegistry,
         ModuleManager,
         ModuleDataService,
-        BusinessService,
         PluginManager,
-        StoreService,
-        { provide: STORE_CONFIG, useValue: store },
         JobEngine,
         { provide: PLUGIN_JOBS, useExisting: JobEngine },
         JobRegistry,

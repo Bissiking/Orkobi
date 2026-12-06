@@ -6,7 +6,8 @@ import {
   validateModuleStatement,
   migrationsForModule,
 } from '../lib/database/dist/index.js';
-import { demoManifest, demoModuleId } from '../modules/demo/dist/index.js';
+import demoManifest from './fixtures/module.json' with { type: 'json' };
+const demoModuleId = demoManifest.id;
 import { parseVersion, satisfiesRange } from '../apps/core/dist/modules/range.js';
 import { coreVersion } from '../apps/core/dist/version.js';
 import { ModuleManager } from '../apps/core/dist/modules/manager.js';
@@ -72,17 +73,10 @@ test('activation : une capability facultative absente ne bloque pas et la readin
   );
 });
 
-test('manifeste démo : identité, compatibilité et migrations propres', () => {
+test('Core : aucun manifeste ou SQL applicatif embarqué', () => {
   assert.ok(isModuleManifest(demoManifest));
-  assert.equal(demoManifest.id, demoModuleId);
-  assert.equal(demoManifest.id, 'orkobi.demo');
   assert.ok(satisfiesRange(coreVersion, demoManifest.core));
-  const owned = migrationsForModule(demoModuleId);
-  assert.deepEqual(
-    owned.map((migration) => migration.id),
-    ['0004_module_demo'],
-  );
-  assert.ok(owned[0].sql.includes('orkobi_demo.notes'));
+  assert.deepEqual(migrationsForModule(demoModuleId), []);
 });
 
 test('manifeste : schémas système, champs réservés et déclarations incohérentes refusés', () => {
@@ -104,12 +98,12 @@ test('manifeste : schémas système, champs réservés et déclarations incohér
 });
 
 test('SQL de module : la valeur liée doit correspondre au contexte, y compris en insertion', () => {
-  const owner = { moduleId: 'orkobi.demo', tables: ['orkobi_demo.notes'] };
+  const owner = { moduleId: 'test.module', tables: ['orkobi_test.entries'] };
   for (const text of [
-    'SELECT id FROM orkobi_demo.notes WHERE organization_id=$1',
-    'INSERT INTO orkobi_demo.notes (organization_id, title) VALUES ($1, $2) RETURNING id',
-    'UPDATE orkobi_demo.notes SET title=$2 WHERE organization_id=$1',
-    'DELETE FROM orkobi_demo.notes WHERE organization_id=$1',
+    'SELECT id FROM orkobi_test.entries WHERE organization_id=$1',
+    'INSERT INTO orkobi_test.entries (organization_id, title) VALUES ($1, $2) RETURNING id',
+    'UPDATE orkobi_test.entries SET title=$2 WHERE organization_id=$1',
+    'DELETE FROM orkobi_test.entries WHERE organization_id=$1',
   ]) {
     validateModuleStatement(owner, { text, parameters: ['org-a', 'title'] }, 'org-a');
     assert.throws(
@@ -120,15 +114,15 @@ test('SQL de module : la valeur liée doit correspondre au contexte, y compris e
 });
 
 test('validateModuleStatement : instruction unique, tables détenues et organisation explicite', () => {
-  const owner = { moduleId: 'orkobi.demo', tables: ['orkobi_demo.notes'] };
+  const owner = { moduleId: 'test.module', tables: ['orkobi_test.entries'] };
   // Valide : cible une table détenue avec organization_id.
   validateModuleStatement(owner, {
-    text: 'SELECT id FROM orkobi_demo.notes WHERE organization_id = $1',
+    text: 'SELECT id FROM orkobi_test.entries WHERE organization_id = $1',
     parameters: ['org-a'],
   });
   // Semicolon final toléré (aucune instruction supplémentaire).
   validateModuleStatement(owner, {
-    text: 'DELETE FROM orkobi_demo.notes WHERE id=$1 AND organization_id=$2;',
+    text: 'DELETE FROM orkobi_test.entries WHERE id=$1 AND organization_id=$2;',
     parameters: ['entry', 'org-a'],
   });
   for (const statement of [
@@ -136,7 +130,7 @@ test('validateModuleStatement : instruction unique, tables détenues et organisa
     { text: '   ', parameters: [] },
     // Deux instructions.
     {
-      text: 'SELECT id FROM orkobi_demo.notes WHERE organization_id=$1; DROP TABLE orkobi_demo.notes',
+      text: 'SELECT id FROM orkobi_test.entries WHERE organization_id=$1; DROP TABLE orkobi_test.entries',
       parameters: ['org-a'],
     },
     // Table non détenue.
@@ -147,26 +141,26 @@ test('validateModuleStatement : instruction unique, tables détenues et organisa
     // Schéma orkobi_ non détenu.
     { text: 'SELECT id FROM orkobi_core.organizations', parameters: [] },
     // Organization_id absent.
-    { text: 'SELECT id FROM orkobi_demo.notes', parameters: [] },
+    { text: 'SELECT id FROM orkobi_test.entries', parameters: [] },
     // Index de paramètre hors bornes.
-    { text: 'SELECT id FROM orkobi_demo.notes WHERE organization_id=$2', parameters: ['org-a'] },
-    { text: 'SELECT $0 FROM orkobi_demo.notes WHERE organization_id=$1', parameters: ['org-a'] },
-    { text: 'SELECT organization_id FROM orkobi_demo.notes', parameters: [] },
+    { text: 'SELECT id FROM orkobi_test.entries WHERE organization_id=$2', parameters: ['org-a'] },
+    { text: 'SELECT $0 FROM orkobi_test.entries WHERE organization_id=$1', parameters: ['org-a'] },
+    { text: 'SELECT organization_id FROM orkobi_test.entries', parameters: [] },
     {
-      text: 'DELETE FROM orkobi_demo.notes WHERE organization_id=$1 OR true',
+      text: 'DELETE FROM orkobi_test.entries WHERE organization_id=$1 OR true',
       parameters: ['org-a'],
     },
-    { text: 'SELECT id FROM orkobi_demo.notes /* organization_id */', parameters: [] },
+    { text: 'SELECT id FROM orkobi_test.entries /* organization_id */', parameters: [] },
     {
-      text: 'SELECT id FROM orkobi_demo.notes WHERE organization_id=$1 UNION SELECT id FROM public.users',
-      parameters: ['org-a'],
-    },
-    {
-      text: 'SELECT id FROM orkobi_demo.notes, "orkobi_core"."users" WHERE organization_id=$1',
+      text: 'SELECT id FROM orkobi_test.entries WHERE organization_id=$1 UNION SELECT id FROM public.users',
       parameters: ['org-a'],
     },
     {
-      text: 'UPDATE orkobi_demo.notes SET organization_id=$1 WHERE organization_id=$2',
+      text: 'SELECT id FROM orkobi_test.entries, "orkobi_core"."users" WHERE organization_id=$1',
+      parameters: ['org-a'],
+    },
+    {
+      text: 'UPDATE orkobi_test.entries SET organization_id=$1 WHERE organization_id=$2',
       parameters: ['org-b', 'org-a'],
     },
   ])
@@ -181,7 +175,7 @@ test('validateModuleStatement : instruction unique, tables détenues et organisa
 });
 
 test('validateModuleStatement : aucune fuite du détail SQL dans le message public', () => {
-  const owner = { moduleId: 'orkobi.demo', tables: ['orkobi_demo.notes'] };
+  const owner = { moduleId: 'test.module', tables: ['orkobi_test.entries'] };
   try {
     validateModuleStatement(owner, {
       text: 'DELETE FROM orkobi_core.sessions',

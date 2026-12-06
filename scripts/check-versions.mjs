@@ -18,7 +18,7 @@ assert.equal(
   'Canal produit incohérent.',
 );
 const paths = ['package.json', 'tests/types/package.json'];
-for (const directory of ['apps', 'lib', 'sdk', 'modules', 'examples']) {
+for (const directory of ['apps', 'lib', 'sdk']) {
   const entries = await readdir(new URL(`${directory}/`, root), { withFileTypes: true });
   for (const entry of entries.filter((entry) => entry.isDirectory())) {
     const path = `${directory}/${entry.name}/package.json`;
@@ -39,7 +39,6 @@ for (const [path, image] of [
   ['compose.yaml', 'orkobi-local'],
   ['compose.mysql.yaml', 'orkobi-local'],
   ['compose.sql-test.yaml', 'orkobi-sql-test'],
-  ['compose.store.yaml', 'orkobi-store-local'],
 ]) {
   const source = await readFile(new URL(path, root), 'utf8');
   assert.ok(
@@ -50,5 +49,5 @@ for (const [path, image] of [
 const readme = await readFile(new URL('README.md', root), 'utf8');
 assert.ok(readme.includes(`# Orkobi — ${version}`), 'README : version produit désynchronisée.');
 process.stdout.write(
-  `${paths.length} manifests privés et 4 étiquettes Docker alignés sur ${version} (canal ${channel}).\n`,
+  `${paths.length} manifests privés et 3 étiquettes Docker alignés sur ${version} (canal ${channel}).\n`,
 );

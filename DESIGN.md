@@ -121,7 +121,7 @@ components:
 Révision du 3 décembre 2026. Ce document prescrit la cible UX ;
 les mécanismes dynamiques restent à développer. Les tokens ci-dessus et
 `sdk/ui/src/styles.css` conservent l’identité existante. Les preuves historiques
-sont dans [REVIEW_UX](DOCS/REVIEW_UX.md) ; aucun rendu n’est vérifié par cette mission.
+sont dans [REVIEW_UX](DOCS/ARCHIVE/PHASES/REVIEW_UX.md) ; aucun rendu n’est vérifié par cette mission.
 
 ## Direction conservée
 
@@ -146,7 +146,7 @@ neuf modules actuels comme socle de l’expérience.
 Les modules déclarent menus, routes, pages, widgets, tableaux, formulaires, actions
 et notifications dans un contrat contrôlé. Le shell compose les contributions
 actives et permises ; installation seule ne signifie ni activation ni droit d’accès.
-Les [contrats frontend/BFF](DOCS/FRONTEND_BFF.md) portent validation et sécurité.
+Les [contrats frontend/BFF](DOCS/PLATFORM/FRONTEND_BFF.md) portent validation et sécurité.
 Le shell ne contient pas les règles métier ou traductions privées d’un module.
 
 ## Navigation, espaces et URL
@@ -162,7 +162,7 @@ L’organisation ne choisit pas forcément ces quatre catégories.
 
 ## Composants et contenu
 
-Utiliser [@orkobi/sdk-ui](DOCS/UI_SDK.md) et ses styles CSS natifs : Button, Field,
+Utiliser [@orkobi/sdk-ui](DOCS/GUIDES/UI_SDK.md) et ses styles CSS natifs : Button, Field,
 Notice, AppIcon, tableaux, champs, états vides, confirmations et contrôles
 existants. Le squelette `Skeleton` reste actuellement applicatif dans
 `apps/web/src/platform/components.tsx` ; ne pas le présenter comme export SDK.
@@ -213,4 +213,4 @@ restent accessibles sans survol. Contenus longs et traductions ne cassent pas le
 Vérifier Core vide puis Contacts installé, refus/révocation, désactivation,
 chargements et panne de catalogue en FR/EN, clair/sombre, clavier et mobile.
 Séparer API synthétiques, vrais Core/BFF/SQL isolés et production.
-Voir [ROADMAP_UX](ROADMAP_UX.md) et [l’audit](DOCS/AUDIT_PLATFORM_FIRST.md).
+Voir [ROADMAP_UX](ROADMAP_UX.md) et [l’audit](DOCS/ARCHIVE/PLATFORM_FIRST/2026-12-03/AUDIT_PLATFORM_FIRST.md).

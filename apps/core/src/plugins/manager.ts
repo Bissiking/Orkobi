@@ -21,7 +21,7 @@ import { PLUGIN_JOBS } from '../jobs/config.js';
 import type { TaskSignal } from '@orkobi/sdk-core';
 import { runPlugin, PluginExecutionError } from './sandbox.js';
 
-import { canonical, artifactDigest } from '@orkobi/store';
+import { canonical, artifactDigest } from '@orkobi/packages';
 export const pluginDigest = artifactDigest;
 const object = (value: unknown): Record<string, unknown> => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new BadRequestException();
@@ -101,6 +101,7 @@ export class PluginManager {
       manifest = artifact.manifest,
       module = manifest.module,
       digest = pluginDigest(artifact);
+    if (await repo.isModuleRetired(module.id)) throw new ConflictException('Module retiré.');
     if (body.confirmId !== module.id || body.digest !== digest) throw new BadRequestException();
     if (this.database.engine === 'postgresql' && (await repo.data().module(module.id)))
       throw new ConflictException('Identifiant de module réservé.');

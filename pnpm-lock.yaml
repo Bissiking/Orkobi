@@ -233,12 +233,9 @@ importers:
       '@orkobi/database':
         specifier: workspace:*
         version: link:../../lib/database
-      '@orkobi/module-business':
+      '@orkobi/packages':
         specifier: workspace:*
-        version: link:../../modules/business
-      '@orkobi/module-demo':
-        specifier: workspace:*
-        version: link:../../modules/demo
+        version: link:../../lib/packages
       '@orkobi/sdk-core':
         specifier: workspace:*
         version: link:../../sdk/core
@@ -248,9 +245,6 @@ importers:
       '@orkobi/sdk-types':
         specifier: workspace:*
         version: link:../../sdk/types
-      '@orkobi/store':
-        specifier: workspace:*
-        version: link:../../lib/store
       '@redis/client':
         specifier: 6.3.1
         version: 6.3.1
@@ -271,19 +265,6 @@ importers:
         specifier: 24.19.2
         version: 24.19.2
 
-  apps/store:
-    dependencies:
-      '@orkobi/contracts':
-        specifier: workspace:*
-        version: link:../../lib/contracts
-      '@orkobi/store':
-        specifier: workspace:*
-        version: link:../../lib/store
-    devDependencies:
-      '@types/node':
-        specifier: 24.19.2
-        version: 24.19.2
-
   apps/web:
     dependencies:
       '@fontsource-variable/manrope':
@@ -292,9 +273,6 @@ importers:
       '@orkobi/contracts':
         specifier: workspace:*
         version: link:../../lib/contracts
-      '@orkobi/module-business':
-        specifier: workspace:*
-        version: link:../../modules/business
       '@orkobi/sdk-ui':
         specifier: workspace:*
         version: link:../../sdk/ui
@@ -326,21 +304,6 @@ importers:
       vite:
         specifier: 8.3.5
         version: 8.3.5(@types/node@24.19.2)
-
-  examples/contacts:
-    dependencies:
-      '@orkobi/sdk-data':
-        specifier: workspace:*
-        version: link:../../sdk/data
-
-  examples/plugin-demo:
-    devDependencies:
-      '@orkobi/sdk-core':
-        specifier: workspace:*
-        version: link:../../sdk/core
-      '@orkobi/sdk-types':
-        specifier: workspace:*
-        version: link:../../sdk/types
 
   lib/contracts: {}
 
@@ -378,16 +341,7 @@ importers:
         specifier: workspace:*
         version: link:../contracts
 
-  lib/security:
-    dependencies:
-      '@orkobi/contracts':
-        specifier: workspace:*
-        version: link:../contracts
-      '@orkobi/identity':
-        specifier: workspace:*
-        version: link:../identity
-
-  lib/store:
+  lib/packages:
     dependencies:
       '@orkobi/contracts':
         specifier: workspace:*
@@ -397,23 +351,14 @@ importers:
         specifier: 24.19.2
         version: 24.19.2
 
-  modules/business:
+  lib/security:
     dependencies:
-      '@orkobi/sdk-core':
+      '@orkobi/contracts':
         specifier: workspace:*
-        version: link:../../sdk/core
-      '@orkobi/sdk-types':
+        version: link:../contracts
+      '@orkobi/identity':
         specifier: workspace:*
-        version: link:../../sdk/types
-
-  modules/demo:
-    dependencies:
-      '@orkobi/sdk-core':
-        specifier: workspace:*
-        version: link:../../sdk/core
-      '@orkobi/sdk-types':
-        specifier: workspace:*
-        version: link:../../sdk/types
+        version: link:../identity
 
   sdk/core:
     dependencies:

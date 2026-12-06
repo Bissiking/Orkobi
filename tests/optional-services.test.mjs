@@ -5,7 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { TechnicalCache, loadCacheConfig } from '../apps/core/dist/cache/service.js';
 import { loadJobConfig } from '../apps/core/dist/jobs/config.js';
 import { isModuleManifest } from '../lib/contracts/dist/index.js';
-import { demoManifest } from '../modules/demo/dist/index.js';
+import demoManifest from './fixtures/module.json' with { type: 'json' };
 
 test('cache mémoire : TTL, copies JSON, éviction, suppression et bornes', async (t) => {
   const cache = new TechnicalCache({ redisUrl: undefined });

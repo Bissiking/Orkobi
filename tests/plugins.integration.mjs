@@ -18,11 +18,11 @@ import { createRequire } from 'node:module';
 import { Pool } from './helpers/sql-pool.mjs';
 const password = 'A long secret passphrase 2026!';
 const manifest = JSON.parse(
-  await readFile(new URL('../examples/plugin-demo/manifest.json', import.meta.url), 'utf8'),
+  await readFile(new URL('./fixtures/plugin/manifest.json', import.meta.url), 'utf8'),
 );
 const ts = createRequire(new URL('../package.json', import.meta.url))('typescript');
 const code = ts.transpileModule(
-  await readFile(new URL('../examples/plugin-demo/plugin.ts', import.meta.url), 'utf8'),
+  await readFile(new URL('./fixtures/plugin/plugin.ts', import.meta.url), 'utf8'),
   { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } },
 ).outputText;
 

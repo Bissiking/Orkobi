@@ -120,7 +120,7 @@ const fr = {
     'Les modules s’activent par organisation. L’activation ne supprime jamais les données existantes.',
   selectOrganizationModules: 'Sélectionnez une organisation pour consulter ses modules.',
   modulesSignIn: 'Connectez-vous et sélectionnez une organisation pour gérer ses modules.',
-  noteUpdated: 'Dernière modification',
+
   moduleActive: 'Actif',
   moduleAvailable: 'Disponible',
   moduleInactive: 'Non activé',
@@ -130,16 +130,7 @@ const fr = {
   openModule: 'Ouvrir',
   modulesRead: 'Consulter les modules',
   modulesWrite: 'Activer et désactiver les modules',
-  demoRead: 'Consulter les notes de démonstration',
-  demoWrite: 'Modifier les notes de démonstration',
-  demoTitle: 'Notes de démonstration',
-  demoHelp:
-    'Premier module officiel d’Orkobi : des notes partagées, isolées entre les organisations.',
-  demoInactive: 'Ce module n’est pas actif dans cette organisation.',
-  demoNoteEmpty: 'Aucune note pour le moment.',
-  demoNoteTitle: 'Titre',
-  demoNoteContent: 'Contenu',
-  demoNoteContentHelp: 'Facultatif, 4000 caractères au maximum.',
+
   createNote: 'Nouvelle note',
   editNote: 'Modifier la note',
   deleteNote: 'Supprimer',
@@ -149,9 +140,6 @@ const fr = {
   moduleDisabledLabel: 'Module désactivé sur l’instance',
   moduleOrgActivatedLabel: 'Module activé pour l’organisation',
   moduleOrgDeactivatedLabel: 'Module désactivé pour l’organisation',
-  noteCreatedLabel: 'Note créée',
-  noteUpdatedLabel: 'Note modifiée',
-  noteDeletedLabel: 'Note supprimée',
 };
 const en: Record<keyof typeof fr, string> = {
   breadcrumb: 'Breadcrumb',
@@ -269,7 +257,7 @@ const en: Record<keyof typeof fr, string> = {
   modulesHelp: 'Modules are enabled per organization. Enabling never deletes existing data.',
   selectOrganizationModules: 'Select an organization to view its modules.',
   modulesSignIn: 'Sign in and select an organization to manage its modules.',
-  noteUpdated: 'Last update',
+
   moduleActive: 'Active',
   moduleAvailable: 'Available',
   moduleInactive: 'Not enabled',
@@ -279,15 +267,7 @@ const en: Record<keyof typeof fr, string> = {
   openModule: 'Open',
   modulesRead: 'View modules',
   modulesWrite: 'Enable and disable modules',
-  demoRead: 'View demo notes',
-  demoWrite: 'Edit demo notes',
-  demoTitle: 'Demo notes',
-  demoHelp: 'Orkobi’s first official module: shared notes, isolated between organizations.',
-  demoInactive: 'This module is not active in this organization.',
-  demoNoteEmpty: 'No notes yet.',
-  demoNoteTitle: 'Title',
-  demoNoteContent: 'Content',
-  demoNoteContentHelp: 'Optional, up to 4000 characters.',
+
   createNote: 'New note',
   editNote: 'Edit note',
   deleteNote: 'Delete',
@@ -297,9 +277,6 @@ const en: Record<keyof typeof fr, string> = {
   moduleDisabledLabel: 'Module disabled on the instance',
   moduleOrgActivatedLabel: 'Module enabled for the organization',
   moduleOrgDeactivatedLabel: 'Module disabled for the organization',
-  noteCreatedLabel: 'Note created',
-  noteUpdatedLabel: 'Note updated',
-  noteDeletedLabel: 'Note deleted',
 };
 export const platformCopy = { fr, en };
 export type PlatformCopy = Record<keyof typeof fr, string>;

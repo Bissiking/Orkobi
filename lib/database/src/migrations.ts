@@ -1,15 +1,15 @@
+import { coreOnlyMigration } from './core-only-migration.js';
+import { retiredMigrationChecksums, validateMigrationHistory } from './migration-history.js';
 import { dataResolutionMigration } from './data-resolution-migration.js';
 import { dataMigration } from './data-migration.js';
 import { createHash } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { platformMigration } from './platform-migration.js';
 import { modulesMigration } from './modules-migration.js';
-import { moduleDemoMigration } from './module-demo-migration.js';
 import { identityAdvancedMigration } from './identity-advanced-migration.js';
 import { apiAccessMigration } from './api-access-migration.js';
 import { identityHardeningMigration } from './identity-hardening-migration.js';
 import { pluginsMigration } from './plugins-migration.js';
-import { businessMigration } from './business-migration.js';
 import { storeMigration } from './store-migration.js';
 import { jobsMigration } from './jobs-migration.js';
 
@@ -28,16 +28,15 @@ export const migrations: readonly Migration[] = Object.freeze([
   }),
   Object.freeze(platformMigration),
   Object.freeze(modulesMigration),
-  Object.freeze(moduleDemoMigration),
   Object.freeze(identityAdvancedMigration),
   Object.freeze(apiAccessMigration),
   Object.freeze(identityHardeningMigration),
   Object.freeze(jobsMigration),
   Object.freeze(pluginsMigration),
   Object.freeze(storeMigration),
-  Object.freeze(businessMigration),
   Object.freeze(dataMigration),
   Object.freeze(dataResolutionMigration),
+  Object.freeze(coreOnlyMigration),
 ]);
 
 /** Sous-ensemble des migrations appartenant à un module officiel. */
@@ -55,20 +54,18 @@ interface AppliedMigration {
 }
 
 function validateHistory(rows: AppliedMigration[], expected: readonly Migration[]) {
-  for (const [index, row] of rows.entries()) {
-    const migration = expected[index];
-    if (!migration || row.id !== migration.id || row.checksum !== checksum(migration)) {
-      throw new Error('Historique des migrations incompatible.');
-    }
-  }
+  return validateMigrationHistory(
+    rows,
+    expected.map((m) => ({ id: m.id, checksum: checksum(m) })),
+    retiredMigrationChecksums.postgresql,
+  );
 }
 
 export async function schemaIsCurrent(client: PoolClient): Promise<boolean> {
   const result = await client.query<AppliedMigration>(
     'SELECT id, checksum FROM orkobi_infrastructure.schema_migrations ORDER BY id',
   );
-  validateHistory(result.rows, migrations);
-  return result.rows.length === migrations.length;
+  return validateHistory(result.rows, migrations) === migrations.length;
 }
 
 /** Une transaction pour le lot entier, verrou partagé par tous les runners Orkobi. */
@@ -98,9 +95,9 @@ export async function applyMigrations(
     const result = await client.query<AppliedMigration>(
       'SELECT id, checksum FROM orkobi_infrastructure.schema_migrations ORDER BY id',
     );
-    validateHistory(result.rows, expected);
+    const appliedCount = validateHistory(result.rows, expected);
     const applied: string[] = [];
-    for (const migration of expected.slice(result.rows.length)) {
+    for (const migration of expected.slice(appliedCount)) {
       await client.query(migration.sql);
       await client.query(
         'INSERT INTO orkobi_infrastructure.schema_migrations (id, checksum) VALUES ($1, $2)',

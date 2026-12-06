@@ -10,7 +10,7 @@ import { createBffApplication } from '../../apps/bff/dist/application.js';
 import { loadBffConfig } from '../../apps/bff/dist/config.js';
 import { JsonLogger } from '../../apps/bff/dist/logger.js';
 import { storeFixture } from '../helpers/store-fixture.mjs';
-import { artifactDigest, publicKeyId } from '../../lib/store/dist/index.js';
+import { artifactDigest, publicKeyId } from '../../lib/packages/dist/index.js';
 const { structuredClone } = globalThis;
 const puppeteer = await import(process.env.PUPPETEER_MODULE || 'puppeteer');
 const directory = await mkdtemp(join(tmpdir(), 'orkobi-store-browser-')),

@@ -1,8 +1,8 @@
 # Matrice universelle de compatibilité
 
-> État DEV : un sous-ensemble `odp/1` existe désormais pour Contacts/PostgreSQL ;
-> voir le [guide d’implémentation](../DEV_PLATFORM_FIRST.md). Les statuts
-> `draft-1` ci-dessous concernent la cible complète, pas l’absence de ce pilote.
+> **6 décembre 2026 : Core sans application.** Les anciens pilotes et modules métier
+> ont été retirés. Voir le [Core courant](../PLATFORM/CORE.md) et les paquets futurs ;
+> les contrats généraux ci-dessous ne promettent pas une application embarquée.
 
 Statut : spécification machine proposée `draft-1`, non branchée au runtime.
 Le [catalogue](compatibility.draft.json) et son [schéma JSON Schema 2020-12](compatibility.schema.json)

@@ -17,7 +17,7 @@ import { dataEffects } from '../lib/database/dist/index.js';
 import { authorizeDataEffects } from '../apps/core/dist/data/shield.js';
 import { runPlugin } from '../apps/core/dist/plugins/sandbox.js';
 const manifest = JSON.parse(
-  await readFile(new URL('../examples/contacts/manifest.json', import.meta.url), 'utf8'),
+  await readFile(new URL('./fixtures/data-module/manifest.json', import.meta.url), 'utf8'),
 );
 const artifact = {
   manifest,
@@ -26,7 +26,7 @@ const artifact = {
 const read = () => ({
   protocol: ODP_VERSION,
   operations: [
-    { operation: 'read', resource: 'contacts', select: ['id', 'displayName'], limit: 20 },
+    { operation: 'read', resource: 'entries', select: ['id', 'displayName'], limit: 20 },
   ],
 });
 const insert = () => ({
@@ -35,7 +35,7 @@ const insert = () => ({
   operations: [
     {
       operation: 'insert',
-      resource: 'contacts',
+      resource: 'entries',
       id: randomUUID(),
       values: { displayName: 'Équipe', active: true, priority: 1 },
     },
@@ -43,7 +43,7 @@ const insert = () => ({
 });
 const rejected = (op) => assert.throws(op, (e) => e instanceof DataFault);
 test('ODP/1: closed, bounded contract and mandatory scalar precision', () => {
-  assert.equal(parseArtifact(artifact).manifest.moduleId, 'orkobi.contacts');
+  assert.equal(parseArtifact(artifact).manifest.moduleId, 'test.records');
   assert.deepEqual(parseBatch(insert(), manifest).protocol, ODP_VERSION);
   for (const field of ['organizationId', 'actorId', 'moduleId', 'connectionId', 'effects', 'sql'])
     rejected(() => parseBatch({ ...read(), [field]: 'injected' }, manifest));
@@ -90,7 +90,7 @@ test('ODP/1: closed, bounded contract and mandatory scalar precision', () => {
       {
         ...insert(),
         operations: [
-          { operation: 'update', resource: 'contacts', id: randomUUID(), values: { priority: 1 } },
+          { operation: 'update', resource: 'entries', id: randomUUID(), values: { priority: 1 } },
         ],
       },
       manifest,
@@ -152,13 +152,13 @@ test('ODS: field rights and exact transformed effects, without generic auxiliary
     effects = dataEffects(batch),
     grant = [
       {
-        resource: 'contacts',
+        resource: 'entries',
         operations: ['insert'],
         readFields: [],
         writeFields: ['displayName', 'email', 'active', 'priority'],
       },
     ],
-    permissions = new Set(['orkobi.contacts:insert']);
+    permissions = new Set(['test.records:insert']);
   authorizeDataEffects(manifest, grant, permissions, batch, effects);
   assert.equal(batch.operations[0].values.email, null);
   rejected(() =>
@@ -202,13 +202,13 @@ test('ODS: field rights and exact transformed effects, without generic auxiliary
       manifest,
       [
         {
-          resource: 'contacts',
+          resource: 'entries',
           operations: ['read'],
           readFields: ['displayName'],
           writeFields: [],
         },
       ],
-      new Set(['orkobi.contacts:read']),
+      new Set(['test.records:read']),
       query,
       dataEffects(query),
     ),

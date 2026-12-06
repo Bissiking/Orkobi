@@ -6,6 +6,26 @@ Chaque intervention doit ajouter une entrée datée avec les fichiers concernés
 les raisons des changements, les validations exécutées et les limites restantes.
 Les modifications en cours restent dans « Non publié » jusqu'à une version décidée.
 
+## Non publié — Core autonome et retrait des applications — 2026-12-06
+
+- Retrait de toutes les applications métier, Contacts et démonstration : sources,
+  routes, interfaces, modèles, dépendances et ancien port SDK métier privilégié.
+  Core/BFF/shell et SDK fondamentaux sans application compilée ou chargée par défaut.
+- Retrait du prototype Store, de son serveur, de son UI et de ses scripts ; primitives
+  de confiance des artefacts conservées dans `lib/packages` pour le futur installateur.
+- Catalogue SQL neuf technique uniquement. Anciennes migrations applicatives retirées
+  mais archivées et reconnues par checksum ; transition `0014_core_only` sans effacement
+  de données, applications neutralisées et anciens accès SQL révoqués.
+- 41 documents classés en références, guides et archives ; roadmap, décisions,
+  installation, sauvegarde et [contrat des paquets futurs](DOCS/PLATFORM/PACKAGES.md) actualisés.
+  ZIP, dépôt embarqué et Store restent à développer, sans fonctionnalité de remplacement.
+- [Preuves Core](DOCS/CORE_FOUNDATION_PROOFS.md) : unités, builds/types, SDK hors workspace,
+  installation et transition SQL isolées, shell réel desktop/mobile, FR/EN et thèmes.
+  Produit `0.3.0-dev.2` conservé, aucune dépendance externe ni Impeccable mis à jour.
+- Aucune base existante effacée ou migrée, aucune sauvegarde de production prétendue,
+  aucun commit, push, publication ou déploiement. Sauvegarde/restauration opérateur
+  documentées avant toute transition réelle ou suppression physique future.
+
 ## Non publié — développement Platform First / Contacts — 2026-12-03
 
 - Premier parcours réel Contacts → ODA → ODG/ODS → ODP → ODE → PostgreSQL :
@@ -21,14 +41,14 @@ Les modifications en cours restent dans « Non publié » jusqu'à une version d
   installation gelée, aucune dépendance externe ni Impeccable mis à jour. Nouvelles
   migrations techniques append-only, historiques et modules existants conservés.
 - Recettes réelles PostgreSQL, MariaDB et MySQL, SDK hors workspace, plugins et Store
-  locaux. Détails et résultats dans les [preuves DEV](DOCS/DEV_PLATFORM_FIRST_PROOFS.md) ;
-  installation et garanties dans le [guide](DOCS/DEV_PLATFORM_FIRST.md).
+  locaux. Détails et résultats dans les [preuves DEV](DOCS/ARCHIVE/PLATFORM_FIRST/2026-12-03/DEV_PLATFORM_FIRST_PROOFS.md) ;
+  installation et garanties dans le [guide](DOCS/ARCHIVE/PLATFORM_FIRST/2026-12-03/DEV_PLATFORM_FIRST.md).
 - Core encore couplé aux anciens modules ; UI déclarative, adoption CRM, NoSQL et
   plusieurs connexions restent à construire. Aucun registre Internet, commit ou déploiement.
 
 ## Non publié — revue critique Platform First — 2026-12-03
 
-- [Rapport critique](DOCS/CRITIQUE_PLATFORM_FIRST.md) : six risques élevés et neuf
+- [Rapport critique](DOCS/ARCHIVE/PLATFORM_FIRST/2026-12-03/CRITIQUE_PLATFORM_FIRST.md) : six risques élevés et neuf
   autres constats, avec corrections documentaires et décisions D16–D23 ouvertes.
   Aucune faisabilité transactionnelle, révocation jusqu’au commit ou universalité
   SQL/NoSQL considérée acquise par le seul découpage en cinq composants.
@@ -41,7 +61,7 @@ Les modifications en cours restent dans « Non publié » jusqu'à une version d
 - Sidecar `.impeccable/design.json` régénéré au schéma existant, sans mise à jour
   d’Impeccable et sans modification de DESIGN.md ou du code applicatif. Anciens briefs
   cachés contextualisés ; palette, provenance et preuves historiques préservées.
-- [Diagnostic outillage](DOCS/DIAGNOSTIC_OUTILLAGE.md) : DNS échoue dans le sandbox
+- [Diagnostic outillage](DOCS/ARCHIVE/PLATFORM_FIRST/2026-12-03/DIAGNOSTIC_OUTILLAGE.md) : DNS échoue dans le sandbox
   mais fonctionne hors sandbox, registre HTTP 200 via curl ; installation automatique
   pnpm et compilateur absent distingués du bump partiel commité dans `4433d02`.
   Aucune correction de réseau, dépendance, configuration ou version appliquée.
@@ -61,7 +81,7 @@ Les modifications en cours restent dans « Non publié » jusqu'à une version d
   parcours indépendant ; questions techniques et gouvernance laissées explicites.
 - Douze textes remplacés archivés avec empreintes ; guides antérieurs contextualisés,
   rapports historiques inchangés. [Index](DOCS/README.md),
-  [audit](DOCS/AUDIT_PLATFORM_FIRST.md), [bilan des fichiers et vérifications](DOCS/REVIEW_PLATFORM_FIRST.md).
+  [audit](DOCS/ARCHIVE/PLATFORM_FIRST/2026-12-03/AUDIT_PLATFORM_FIRST.md), [bilan des fichiers et vérifications](DOCS/ARCHIVE/PLATFORM_FIRST/2026-12-03/REVIEW_PLATFORM_FIRST.md).
 - `pnpm check` et `pnpm typecheck` tentés et échoués : dépendances indisponibles
   via DNS npm, versions racine `0.3.0-dev.2`/17 manifests enfants `0.3.0-dev.1`
   divergentes, `tsc` introuvable. Aucun succès de tests applicatifs déduit.
@@ -84,7 +104,7 @@ Les modifications en cours restent dans « Non publié » jusqu'à une version d
   harmonisés ; textes métier et erreur de route déplacés vers leurs registres.
 - Conservation de l’ajout Core commencé pour les unités/motifs TVA du catalogue,
   couvert par les recettes métier. Les règles fiscales et les permissions restent
-  côté serveur. [Roadmap](ROADMAP_UX.md), [preuves et limites](DOCS/REVIEW_UX.md).
+  côté serveur. [Roadmap](ROADMAP_UX.md), [preuves et limites](DOCS/ARCHIVE/PHASES/REVIEW_UX.md).
   Aucun tag, push, publication ou déploiement.
 
 ### Versionnement du périmètre métier
@@ -96,7 +116,7 @@ Les modifications en cours restent dans « Non publié » jusqu'à une version d
 - Le protocole plugins reste API 1, les versions de leurs manifestes et les
   migrations restent indépendantes et inchangées. Les plages de comparateurs
   existantes acceptent cette préversion ; aucune stabilité ou publication déduite.
-- [Notes et vérifications](DOCS/RELEASE_0_3_0_DEV_1.md). Aucun tag, push,
+- [Notes et vérifications](DOCS/ARCHIVE/PHASES/RELEASE_0_3_0_DEV_1.md). Aucun tag, push,
   publication, migration de base utilisateur ou déploiement effectué.
 
 ### Phase 7 — Premier périmètre métier France / EUR — 2026-11-03
@@ -111,7 +131,7 @@ Les modifications en cours restent dans « Non publié » jusqu'à une version d
 - Parcours SDK UI/Papicons, CSS natif FR/EN, thèmes, mobile, URL persistante,
   administration des accords et impression des documents.
 - Tests unitaires et suites HTTP sur les trois moteurs, recette Chrome sur vrais
-  services locaux ; [guide](DOCS/PHASE_7.md) et [preuves](DOCS/REVIEW_PHASE_7.md).
+  services locaux ; [guide](DOCS/ARCHIVE/PHASES/PHASE_7.md) et [preuves](DOCS/ARCHIVE/PHASES/REVIEW_PHASE_7.md).
   Sans plateforme agréée configurée, l'émission fiscale reste bloquée. La version
   reste expérimentale ; aucune publication ni modification de la pile existante.
 
@@ -131,7 +151,7 @@ Les modifications en cours restent dans « Non publié » jusqu'à une version d
 - Administration → Store : recherche, versions, ressources, droits, dépendances,
   clés et nouveaux consentements, UI SDK/Papicons FR/EN, thèmes, URL et mobile.
 - Recettes Store autonome et SQL communes, docs/opérations/consignes IA ;
-  [preuves et limites](DOCS/REVIEW_PHASE_6.md). Registre Internet et publication npm
+  [preuves et limites](DOCS/ARCHIVE/PHASES/REVIEW_PHASE_6.md). Registre Internet et publication npm
   restent distincts ; aucun déploiement utilisateur effectué.
 
 ### Phase 5 — SQL alternatif, diagnostic et services facultatifs — 2026-11-03
@@ -151,7 +171,7 @@ Les modifications en cours restent dans « Non publié » jusqu'à une version d
   de migrations, droits, identité, modules, plugins, jobs et pannes/persistance.
   PostgreSQL/Redis conserve sa recette isolée. Documentation et consignes IA
   actualisées dans `PHASE_5.md`, `SERVICES_ADVANCED.md` et `AGENTS.md`.
-- Validations locales et limites détaillées dans [REVIEW_PHASE_5.md](DOCS/REVIEW_PHASE_5.md).
+- Validations locales et limites détaillées dans [REVIEW_PHASE_5.md](DOCS/ARCHIVE/PHASES/REVIEW_PHASE_5.md).
   NoSQL, S3 et Aion évalués, sans connexion externe, publication ni déploiement utilisateur.
 
 ### Phase 4 — extensions tierces et distribution SDK locale — 2026-11-03
@@ -172,7 +192,7 @@ Les modifications en cours restent dans « Non publié » jusqu'à une version d
 - `examples/plugin-demo`, scripts de build/validation/packaging/test : plugin externe
   TypeScript, archives SDK avec SHA-256 et consommation vérifiée hors workspace.
 - Guides Phase 4 et revue, roadmap, SDK, jobs et consignes IA synchronisés.
-  Preuves et limites dans `DOCS/REVIEW_PHASE_4.md`. Version conservée `0.2.0-EXP` ;
+  Preuves et limites dans `DOCS/ARCHIVE/PHASES/REVIEW_PHASE_4.md`. Version conservée `0.2.0-EXP` ;
   aucune publication sur un registre, tag, push ou modification de l’instance existante.
 
 ### Phase 3.3/3.4 et revue de la phase — 2026-11-03
@@ -260,7 +280,7 @@ Les modifications en cours restent dans « Non publié » jusqu'à une version d
   PostgreSQL ; recette Chromium desktop/mobile et affichage unique des jetons.
 - Limites : 3.3/3.4 exclus, version maintenue à 0.2.0-EXP, fournisseur externe réel
   à valider au déploiement ; secret TOTP sans chiffrement applicatif. Parcours,
-  configuration et preuves détaillés dans [PHASE_3.md](DOCS/PHASE_3.md).
+  configuration et preuves détaillés dans [PHASE_3.md](DOCS/ARCHIVE/PHASES/PHASE_3.md).
 
 ### Phase 2 — Module Manager, capabilities et premier module officiel
 
@@ -443,7 +463,7 @@ réel précréé, commit, push, tag ou déploiement de production effectué par 
 - `.prettierrc.json` accepte les fins de ligne de la plateforme ; `.gitattributes`
   impose LF aux scripts shell pour Docker sous Windows. Aucun changement de
   contenu des fichiers sans rapport n'est nécessaire pour ce réglage.
-- `DOCS/INFRASTRUCTURE.md`, README, architecture, guides Core/BFF et roadmap :
+- `DOCS/GUIDES/INFRASTRUCTURE.md`, README, architecture, guides Core/BFF et roadmap :
   installation, fonctionnement local, comptes, migrations, reprise, sauvegarde
   et limites. Version commune des douze manifests conservée en `0.1.0-EXP`.
 
@@ -502,7 +522,7 @@ n'est ajouté. Aucun commit, push ou publication ; prochaine étape : 1.1.
   contexte confirmé et système visuel documenté avec le skill Impeccable.
   Revue visuelle indépendante des dix captures : disposition `ship` ; aucun
   correctif matériel requis. Captures et planches temporaires ignorées par Git.
-- `DOCS/FRONTEND_BFF.md`, guides existants, README et roadmap synchronisés.
+- `DOCS/PLATFORM/FRONTEND_BFF.md`, guides existants, README et roadmap synchronisés.
   Douze manifests privés restent en `0.1.0-EXP` ; version BFF/web dérivée de la
   racine, règles de synchronisation actualisées. Retrait des emplacements réservés
   `.gitkeep` du BFF et du frontend.
@@ -535,7 +555,7 @@ commit ou push effectué ; prochaine étape technique : infrastructure 0.4.
   synchronisation par merge sans réécriture, releases et hotfixes, contrôles de
   cohérence de versions et autorisations de publication. Aucun workflow CI
   imaginaire n'est annoncé comme actif.
-- `DOCS/ORKOBI_VERSIONING.md`, `README.md` : renvois vers les règles opérationnelles
+- `DOCS/GUIDES/ORKOBI_VERSIONING.md`, `README.md` : renvois vers les règles opérationnelles
   issues du diagnostic ; la proposition générale de distribution reste distincte.
 - `.gitignore` : fichiers macOS `.DS_Store` exclus sans les supprimer.
 - Validation locale avant commit : `pnpm check` (formatage, lint, compilation,
@@ -573,10 +593,10 @@ commit ou push effectué ; prochaine étape technique : infrastructure 0.4.
   `tests/core.test.mjs` contrôle aussi les en-têtes sur vitalité, erreurs et Swagger.
 - `.gitignore`, `.prettierignore`, `eslint.config.mjs` : exclusion des artefacts
   temporaires Playwright, capture locale sous `output/playwright/`.
-- `DOCS/REVIEW_PHASE_0.md` : constats, corrections, preuves et limites de la revue.
+- `DOCS/ARCHIVE/PHASES/REVIEW_PHASE_0.md` : constats, corrections, preuves et limites de la revue.
   `DOCS/{CORE,SDK,ARCHITECTURE,ROADMAP}.md`, `README.md` : documentation synchronisée ;
   dernier point de la section technique 0.2 coché.
-- `DOCS/ORKOBI_VERSIONING.md`, brouillon apparu pendant la revue : formatage
+- `DOCS/GUIDES/ORKOBI_VERSIONING.md`, brouillon apparu pendant la revue : formatage
   Prettier uniquement pour le contrôle global ; aucune politique de release
   adoptée ou automatisation ajoutée dans ce lot.
 
@@ -627,7 +647,7 @@ multi-organisation restent ouverts.
   Versions exactes et lockfile actualisé. `pnpm-workspace.yaml` refuse explicitement
   le script transitif de télémétrie `@scarf/scarf` via `allowBuilds` ; aucune
   autorisation globale des scripts de dépendances.
-- `README.md`, `DOCS/CORE.md`, `DOCS/ARCHITECTURE.md`, `DOCS/ROADMAP.md` : démarrage,
+- `README.md`, `DOCS/PLATFORM/CORE.md`, `DOCS/PLATFORM/ARCHITECTURE.md`, `DOCS/ROADMAP.md` : démarrage,
   configuration, contrats, preuves et périmètre restant. Retrait du `.gitkeep` du Core.
 
 ### Validation locale
@@ -708,10 +728,10 @@ multi-organisation restent ouverts.
 ### Documentation et tests
 
 - `README.md` ajouté : présentation, démarrage reproductible, commandes et arborescence.
-- `DOCS/ARCHITECTURE.md` ajouté : responsabilités, dépendances, décisions ESM,
+- `DOCS/PLATFORM/ARCHITECTURE.md` ajouté : responsabilités, dépendances, décisions ESM,
   contrats d'isolation et limites de sécurité.
-- `DOCS/SDK.md` ajouté : surface publique, conventions et exemple de consommation.
-- `DOCS/BOOTSTRAP.md` ajouté : audit initial, dépendances, validations, limites et suite.
+- `DOCS/PLATFORM/SDK.md` ajouté : surface publique, conventions et exemple de consommation.
+- `DOCS/ARCHIVE/PHASES/BOOTSTRAP.md` ajouté : audit initial, dépendances, validations, limites et suite.
 - `DOCS/ROADMAP.md` actualisé pour refléter les fondations terminées sans déclarer
   les applications, Prettier ou l'infrastructure comme réalisés.
 - `tests/security.test.mjs` ajouté : six tests d'autorisation et de refus.

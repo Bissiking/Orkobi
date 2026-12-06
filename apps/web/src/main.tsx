@@ -14,7 +14,6 @@ import { ConfirmProvider } from './platform/confirm';
 import '@orkobi/sdk-ui/styles.css';
 import './platform/styles.css';
 import './styles.css';
-import './platform/business.css';
 
 installGlobalErrorHandlers();
 const router = createBrowserRouter([

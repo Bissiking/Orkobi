@@ -1,5 +1,3 @@
-import { BusinessCatalogProvider } from './platform/business/catalog';
-import { useBusinessCatalog } from './platform/business/catalog-context';
 import { routeBreadcrumbs, isModulesRoute } from './platform/routes';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router';
@@ -24,9 +22,6 @@ import { usePlatform } from './platform/context';
 import { usePlatformCopy } from './platform/hooks';
 import { Button } from '@orkobi/sdk-ui';
 
-const BusinessPage = lazy(() =>
-  import('./platform/business').then((module) => ({ default: module.BusinessPage })),
-);
 const PluginPage = lazy(() =>
   import('./platform/plugins').then((module) => ({ default: module.PluginPage })),
 );
@@ -51,9 +46,6 @@ const ProfilePage = lazy(() =>
 );
 const AdministrationPage = lazy(() =>
   import('./platform/pages').then((module) => ({ default: module.AdministrationPage })),
-);
-const DemoNotesPage = lazy(() =>
-  import('./platform/pages').then((module) => ({ default: module.DemoNotesPage })),
 );
 const ModulesPage = lazy(() =>
   import('./pages').then((module) => ({ default: module.ModulesPage })),
@@ -193,13 +185,7 @@ function ConnectionNotice() {
   );
 }
 export default function App() {
-  const { session } = usePlatform();
-  const context = `${session.user?.id ?? ''}:${session.activeOrganizationId ?? ''}`;
-  return (
-    <BusinessCatalogProvider key={context}>
-      <AppShell />
-    </BusinessCatalogProvider>
-  );
+  return <AppShell />;
 }
 function AppShell() {
   const { messages: t, locale, setLocale, setTheme } = usePreferences();
@@ -212,15 +198,7 @@ function AppShell() {
   const focusPath = `${location.pathname}:${new URLSearchParams(location.search).get('edit') === '1'}`;
   const previousPath = useRef(focusPath);
   const [menuOpen, setMenuOpen] = useState(false);
-  const catalog = useBusinessCatalog();
-  const breadcrumbs = routeBreadcrumbs(
-    location.pathname,
-    locale,
-    t,
-    p,
-    catalog.data?.definitions ?? [],
-    session,
-  );
+  const breadcrumbs = routeBreadcrumbs(location.pathname, locale, t, p, session);
   const pageTitle = breadcrumbs.at(-1)?.label ?? t.notFoundTitle;
   useEffect(() => {
     document.title = `${pageTitle} · Orkobi`;
@@ -335,12 +313,7 @@ function AppShell() {
                 <Route path="/organizations" element={<ManagedOrganizationsPage />} />
                 <Route path="/organizations/:id" element={<OrganizationDetailPage />} />
                 <Route path="/modules" element={<ModulesPage key={moduleContext} />} />
-                <Route path="/modules/demo" element={<DemoNotesPage key={moduleContext} />} />
                 <Route path="/plugins/:id/:page?" element={<PluginPage key={moduleContext} />} />
-                <Route
-                  path="/business/:module/:entity?/:id?"
-                  element={<BusinessPage key={moduleContext} />}
-                />
                 <Route path="/jobs" element={<JobsPage key={moduleContext} />} />
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/system" element={<StatusPage />} />

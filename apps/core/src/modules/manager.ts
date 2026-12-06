@@ -1,4 +1,3 @@
-import { businessDefinitions } from '@orkobi/module-business';
 import { randomUUID } from 'node:crypto';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { isModuleManifest } from '@orkobi/contracts';
@@ -9,17 +8,13 @@ import type {
   RegisteredModule,
 } from '@orkobi/contracts';
 import type { PlatformTransaction, StoredModule } from '@orkobi/database';
-import { demoManifest } from '@orkobi/module-demo';
 import { CoreDatabase } from '../database.service.js';
 import { coreVersion } from '../version.js';
 import { CapabilityRegistry } from './capability-registry.js';
 import { satisfiesRange } from './range.js';
 
 /** Registre des modules officiels livrés avec le Core. */
-export const officialModules: readonly ModuleManifest[] = Object.freeze([
-  demoManifest,
-  ...businessDefinitions.map((definition) => definition.manifest),
-]);
+export const officialModules: readonly ModuleManifest[] = Object.freeze([]);
 
 function requireManifest(module: StoredModule): ModuleManifest {
   if (!isModuleManifest(module.manifest))
@@ -37,7 +32,11 @@ export class ModuleManager {
 
   /** All execution formats share the same identity/permission namespace. */
   async assertAvailableId(repo: PlatformTransaction, id: string): Promise<void> {
-    if (officialModules.some((module) => module.id === id) || (await repo.module(id)))
+    if (
+      (await repo.isModuleRetired(id)) ||
+      officialModules.some((module) => module.id === id) ||
+      (await repo.module(id))
+    )
       throw new ConflictException('Identifiant de module réservé.');
   }
 

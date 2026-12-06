@@ -182,7 +182,7 @@ try {
           'checksums',
           'partial_ddl_refused',
           'runtime_privileges',
-          'shared_business_suites',
+          'core_without_applications',
           'http',
           'sql_outage',
           'sql_unresponsive_timeout',

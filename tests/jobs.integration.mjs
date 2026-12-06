@@ -1,3 +1,4 @@
+import fixtureManifest from './fixtures/module.json' with { type: 'json' };
 const { performance, fetch } = globalThis;
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
@@ -58,7 +59,12 @@ test(
       otherEngine = second.get(JobEngine),
       registry = core.get(JobRegistry),
       otherRegistry = second.get(JobRegistry);
-    const actual = registry.get.bind(registry);
+    // Controlled handlers are injected only in this test, never registered by the product.
+    const actual = () => async () => {};
+    for (const r of [registry, otherRegistry]) {
+      r.get = actual;
+      r.has = async (moduleId, task) => moduleId === fixtureManifest.id && task === 'verify_notes';
+    }
     function client() {
       return {
         cookie: '',
@@ -131,13 +137,31 @@ test(
       other = client();
     await owner.call('login', { email: 'jobs.owner@example.org', password });
     await other.call('login', { email: 'jobs.other@example.org', password });
-    await admin.call('admin/modules/orkobi.demo', { enabled: true });
+    await store.platform.transaction(async (repo) => {
+      await repo.registerModule(
+        fixtureManifest.id,
+        fixtureManifest.version,
+        fixtureManifest.name,
+        fixtureManifest,
+      );
+      for (const organization of [org, orgB]) {
+        const role = (await repo.roles(organization.id)).find((r) => r.builtin === 'admin');
+        await repo.saveRole(
+          role.id,
+          organization.id,
+          role.name,
+          [...role.permissions, 'test.module:read', 'test.module:write'],
+          role.builtin,
+        );
+      }
+    });
+    await admin.call('admin/modules/test.module', { enabled: true });
     await owner.call(`organizations/${org.id}/select`, {});
-    await owner.call('modules/orkobi.demo/activate', {});
+    await owner.call('modules/test.module/activate', {});
     await other.call(`organizations/${orgB.id}/select`, {});
-    await other.call('modules/orkobi.demo/activate', {});
+    await other.call('modules/test.module/activate', {});
     const schedule = (body = {}) =>
-      owner.call('jobs', { moduleId: 'orkobi.demo', task: 'verify_notes', ...body });
+      owner.call('jobs', { moduleId: 'test.module', task: 'verify_notes', ...body });
     const job = async (id) =>
       (await sql.query('SELECT * FROM orkobi_core.jobs WHERE id=$1', [id])).rows[0];
     const runs = async (id) =>
@@ -149,15 +173,15 @@ test(
     const due = async (id) =>
       sql.query("UPDATE orkobi_core.jobs SET run_at=now()-interval '1 second' WHERE id=$1", [id]);
     await t.test('route BFF protégée, organisation et manifeste bornés', async () => {
-      await owner.call('jobs', { moduleId: 'orkobi.demo', task: 'missing' }, 404);
+      await owner.call('jobs', { moduleId: 'test.module', task: 'missing' }, 404);
       await owner.call(
         'jobs',
-        { moduleId: 'orkobi.demo', task: 'verify_notes', intervalSeconds: 1 },
+        { moduleId: 'test.module', task: 'verify_notes', intervalSeconds: 1 },
         400,
       );
       await owner.call(
         'jobs',
-        { moduleId: 'orkobi.demo', task: 'verify_notes', runAt: 'invalid' },
+        { moduleId: 'test.module', task: 'verify_notes', runAt: 'invalid' },
         400,
       );
       const response = await fetch(`${base}/api/platform/jobs`, {
@@ -234,9 +258,9 @@ test(
         try {
           for (let i = 0; !release && i < 200; i++) await delay(5);
           assert.ok(release);
-          await owner.call('modules/orkobi.demo/deactivate', {});
+          await owner.call('modules/test.module/deactivate', {});
           assert.equal((await job(id)).status, 'suspended');
-          await owner.call('modules/orkobi.demo/activate', {});
+          await owner.call('modules/test.module/activate', {});
           await owner.call(`jobs/${id}/retry`, {}, 409);
           for (let i = 0; !aborted && i < 300; i++) await delay(5);
           assert.equal(aborted, true);
@@ -301,8 +325,8 @@ test(
       // Le manifeste du registre est lu à chaque exécution ; réduit seulement le timeout de test.
       await sql.query(
         process.env.DB_ENGINE && process.env.DB_ENGINE !== 'postgresql'
-          ? "UPDATE orkobi_core.modules SET manifest=JSON_SET(manifest,'$.tasks[0].timeoutMs',100) WHERE id='orkobi.demo'"
-          : "UPDATE orkobi_core.modules SET manifest=jsonb_set(manifest,'{tasks,0,timeoutMs}','100') WHERE id='orkobi.demo'",
+          ? "UPDATE orkobi_core.modules SET manifest=JSON_SET(manifest,'$.tasks[0].timeoutMs',100) WHERE id='test.module'"
+          : "UPDATE orkobi_core.modules SET manifest=jsonb_set(manifest,'{tasks,0,timeoutMs}','100') WHERE id='test.module'",
       );
       registry.get =
         () =>
@@ -350,11 +374,11 @@ test(
       'désactivation : suspension atomique et reprise explicite après réactivation',
       async () => {
         const { id } = await schedule();
-        await owner.call('modules/orkobi.demo/deactivate', {});
+        await owner.call('modules/test.module/deactivate', {});
         assert.equal((await job(id)).status, 'suspended');
         await engine.tick();
         assert.equal((await runs(id)).length, 0);
-        await owner.call('modules/orkobi.demo/activate', {});
+        await owner.call('modules/test.module/activate', {});
         assert.equal((await job(id)).status, 'suspended');
         await owner.call(`jobs/${id}/retry`, {});
         await engine.tick();

@@ -1,8 +1,8 @@
 # ODP — Orkobi Data Protocol
 
-> État DEV : un sous-ensemble `odp/1` existe désormais pour Contacts/PostgreSQL ;
-> voir le [guide d’implémentation](../DEV_PLATFORM_FIRST.md). Les statuts
-> `draft-1` ci-dessous concernent la cible complète, pas l’absence de ce pilote.
+> **6 décembre 2026 : Core sans application.** Les anciens pilotes et modules métier
+> ont été retirés. Voir le [Core courant](../PLATFORM/CORE.md) et les paquets futurs ;
+> les contrats généraux ci-dessous ne promettent pas une application embarquée.
 
 Statut : **spécification cible de travail non implémentée**, proposition `draft-1`.
 Le marqueur d’exemple `odp/1-draft` n’est pas un numéro d’API publié. Un schéma

@@ -1,0 +1,71 @@
+{
+  "id": "test.module",
+  "version": "0.1.0",
+  "name": "Contract fixture",
+  "description": "Test input only",
+  "core": ">=0.2.0-EXP <0.3.0",
+  "dependencies": [],
+  "capabilities": [
+    {
+      "key": "core.identity",
+      "required": true
+    },
+    {
+      "key": "core.permissions",
+      "required": true
+    },
+    {
+      "key": "core.modules",
+      "required": true
+    },
+    {
+      "key": "core.data.sql",
+      "required": true
+    },
+    {
+      "key": "core.audit",
+      "required": false
+    }
+  ],
+  "permissions": [
+    {
+      "key": "test.module:read",
+      "description": "Consulter les notes de démonstration."
+    },
+    {
+      "key": "test.module:write",
+      "description": "Créer, modifier et supprimer les notes de démonstration."
+    }
+  ],
+  "entities": [
+    {
+      "entity": "notes",
+      "table": "orkobi_test.entries",
+      "read": "test.module:read",
+      "write": "test.module:write",
+      "fields": [
+        {
+          "name": "title",
+          "type": "text",
+          "required": true,
+          "max": 120
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "required": false,
+          "max": 4000
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "key": "verify_notes",
+      "description": "Vérifier la lecture des notes de cette organisation.",
+      "permission": "test.module:read",
+      "timeoutMs": 10000,
+      "maxAttempts": 3
+    }
+  ]
+}

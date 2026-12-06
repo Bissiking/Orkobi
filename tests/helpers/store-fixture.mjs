@@ -2,17 +2,17 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { URL } from 'node:url';
 import { generateKeyPairSync } from 'node:crypto';
-import { artifactDigest, signCatalog } from '../../lib/store/dist/index.js';
+import { artifactDigest, signCatalog } from '../../lib/packages/dist/index.js';
 const require = createRequire(new URL('../../package.json', import.meta.url));
 const ts = require('typescript');
 export async function storeFixture(directory, repositoryId = 'demo') {
   const manifest = JSON.parse(
-    (await readFile(new URL('../../examples/plugin-demo/manifest.json', import.meta.url), 'utf8'))
+    (await readFile(new URL('.././fixtures/plugin/manifest.json', import.meta.url), 'utf8'))
       .replaceAll('community.cards', 'community.storecards')
       .replaceAll('orkobi_ext_community_cards', 'orkobi_ext_community_storecards'),
   );
   const code = ts.transpileModule(
-    await readFile(new URL('../../examples/plugin-demo/plugin.ts', import.meta.url), 'utf8'),
+    await readFile(new URL('.././fixtures/plugin/plugin.ts', import.meta.url), 'utf8'),
     { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } },
   ).outputText;
   const artifact = { manifest, code };

@@ -215,7 +215,7 @@ export class DataPlatformService {
       return this.auth(request, true, async (repo, userId) => {
         const stored = await repo.data().module(b.moduleId as string),
           role = await repo.role(b.organizationId as string, b.roleId as string);
-        if (!stored || !role) throw new BadRequestException();
+        if (!stored || stored.retired || !role) throw new BadRequestException();
         const manifest = parseArtifact(stored.artifact).manifest,
           grants: DataResourceGrant[] = [];
         for (const raw of b.resources as unknown[]) {
@@ -327,7 +327,12 @@ export class DataPlatformService {
     this.counters.misses++;
     const access = await repo.data().access(userId, organizationId),
       stored = await repo.data().module(moduleId);
-    if (!access || !stored?.enabled || !(await repo.data().active(moduleId, organizationId)))
+    if (
+      !access ||
+      stored?.retired ||
+      !stored?.enabled ||
+      !(await repo.data().active(moduleId, organizationId))
+    )
       throw new DataFault('permission_denied');
 
     const artifact = parseArtifact(stored.artifact);

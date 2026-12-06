@@ -5,7 +5,7 @@ import process from 'node:process';
 import { isPluginArtifact } from '../lib/contracts/dist/index.js';
 const require = createRequire(import.meta.url),
   ts = require('typescript');
-const directory = resolve(process.argv[2] ?? 'examples/plugin-demo');
+const directory = resolve(process.argv[2] ?? 'tests/fixtures/plugin');
 const output = resolve(process.argv[3] ?? 'output/plugins/community.cards.json');
 const manifest = JSON.parse(await readFile(resolve(directory, 'manifest.json'), 'utf8'));
 const source = await readFile(resolve(directory, 'plugin.ts'), 'utf8');

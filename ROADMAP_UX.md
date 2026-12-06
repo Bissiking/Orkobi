@@ -2,8 +2,8 @@
 
 Révision documentaire du 3 décembre 2026, cible non implémentée. L’identité et
 les primitives existantes sont conservées dans [DESIGN](DESIGN.md) et
-[UI_SDK](DOCS/UI_SDK.md). Les lots UX terminés en novembre restent dans
-[l’archive](DOCS/ARCHIVE/2026-12-03/README.md) et [REVIEW_UX](DOCS/REVIEW_UX.md) ;
+[UI_SDK](DOCS/GUIDES/UI_SDK.md). Les lots UX terminés en novembre restent dans
+[l’archive](DOCS/ARCHIVE/2026-12-03/README.md) et [REVIEW_UX](DOCS/ARCHIVE/PHASES/REVIEW_UX.md) ;
 ils ne valident pas les interfaces dynamiques futures.
 
 | Lot                              | Dépendance roadmap plateforme | Critère de validation                                                                                               |

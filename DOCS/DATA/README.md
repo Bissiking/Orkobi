@@ -1,8 +1,12 @@
 # Architecture d’accès aux données
 
+> **6 décembre 2026 : Core sans application.** Les anciens pilotes et modules métier
+> ont été retirés. Voir le [Core courant](../PLATFORM/CORE.md) et les paquets futurs ;
+> les contrats généraux ci-dessous ne promettent pas une application embarquée.
+
 **Cible générale `draft-1`, 3 décembre 2026.** Un noyau exécutable `odp/1`
-est désormais livré en développement pour Contacts/PostgreSQL :
-[guide, limites et correspondance des composants](../DEV_PLATFORM_FIRST.md).
+est désormais livré en développement pour module de référence/PostgreSQL :
+[guide, limites et correspondance des composants](../ARCHIVE/PLATFORM_FIRST/2026-12-03/DEV_PLATFORM_FIRST.md).
 Les cinq noms expriment des responsabilités, pas des services réseau obligatoires.
 
 | Contrat                                             | Autorité documentaire             |
@@ -29,4 +33,4 @@ sont des artefacts documentaires ; aucun composant actuel ne les consomme.
 Cette matrice documentaire reste `Unknown`. Une matrice exécutable distincte dans
 `@orkobi/sdk-data` qualifie huit capacités du pilote PostgreSQL ; son périmètre et
 ses conditions sont explicités dans le guide DEV.
-L’[audit](../AUDIT_PLATFORM_FIRST.md) recense les mécanismes réutilisables.
+L’[audit](../ARCHIVE/PLATFORM_FIRST/2026-12-03/AUDIT_PLATFORM_FIRST.md) recense les mécanismes réutilisables.

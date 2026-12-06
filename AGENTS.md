@@ -3,22 +3,24 @@
 ## Lire avant toute intervention
 
 Lire [DOCS/README.md](DOCS/README.md), [PRODUCT.md](PRODUCT.md),
-[DOCS/ARCHITECTURE.md](DOCS/ARCHITECTURE.md), [DOCS/ROADMAP.md](DOCS/ROADMAP.md)
+[DOCS/ARCHITECTURE.md](DOCS/PLATFORM/ARCHITECTURE.md), [DOCS/ROADMAP.md](DOCS/ROADMAP.md)
 et le document propriétaire du contrat concerné. Consulter
-[l’audit daté](DOCS/AUDIT_PLATFORM_FIRST.md), vérifier le code et l’état Git réels.
-Pour le découplage : [REFACTORING](DOCS/REFACTORING.md), [MODULES](DOCS/MODULES.md).
+[l’audit daté](DOCS/ARCHIVE/PLATFORM_FIRST/2026-12-03/AUDIT_PLATFORM_FIRST.md), vérifier le code et l’état Git réels.
+Pour le découplage : [REFACTORING](DOCS/PLATFORM/REFACTORING.md), [MODULES](DOCS/PLATFORM/MODULES.md).
 Pour les données : [DATA/README](DOCS/DATA/README.md) et ses contrats.
-Pour l’interface : [DESIGN](DESIGN.md), [UI_SDK](DOCS/UI_SDK.md),
-[FRONTEND_BFF](DOCS/FRONTEND_BFF.md), [ROADMAP_UX](ROADMAP_UX.md).
+Pour l’interface : [DESIGN](DESIGN.md), [UI_SDK](DOCS/GUIDES/UI_SDK.md),
+[FRONTEND_BFF](DOCS/PLATFORM/FRONTEND_BFF.md), [ROADMAP_UX](ROADMAP_UX.md).
 
 Ces directives remplacent les anciennes consignes architecturales. Les guides
 Phase 1–7 décrivent le patrimoine actuel ; leurs exceptions de couplage ne sont
 pas des modèles pour de nouveaux développements. Les rapports historiques datent
-leurs preuves et restent inchangés. Le lancement DEV du 3 décembre 2026 autorise
-code, tests, configurations et documentation pour le noyau Contacts sur `matheo`.
-Conserver `0.3.0-dev.2`, les dépendances épinglées et les modules existants ; aucune
-migration appliquée réécrite, publication, mise à jour Impeccable ou déploiement.
-Les preuves et limites du noyau livré prévalent sur les anciens statuts de mission.
+leurs preuves et restent inchangés. La décision du 6 décembre 2026 remplace le périmètre pilote : ne conserver que
+le Core, le BFF/shell et les SDK fondamentaux. Toutes les applications métier et
+la démonstration sont retirées, sans fonctionnalité de remplacement. Ne pas les
+réintroduire depuis un rapport historique ou une fixture. Lire
+[CORE](DOCS/PLATFORM/CORE.md), [PACKAGES](DOCS/PLATFORM/PACKAGES.md) et
+[la transition SQL](DOCS/GUIDES/CORE_TRANSITION.md). Conserver `0.3.0-dev.2` ;
+aucune mise à jour arbitraire de dépendance/Impeccable, publication ou déploiement.
 
 ## Principes fondateurs
 
@@ -34,12 +36,11 @@ externe ou module métier obligatoire. Préserver le travail réalisé et les do
   Ne pas ajouter de dépendance métier à Core/BFF/web/contrats génériques.
 - Modules officiels et communautaires utilisent les mêmes contrats publics,
   contrôles et mécanismes d’installation/exécution. Le `BusinessPort` privilégié
-  actuel est une dette à résorber, pas une exception extensible.
+  a été retiré ; aucun chemin officiel spécial ne doit le remplacer.
 - Un module consomme les exports SDK ; aucun import `lib/*`, `src/`, `dist/`,
   pilote, SQL brut, secret ou contexte d’organisation fabriqué par le module.
-- Les règles, structures, migrations, tests, interfaces et cycles de version métier
-  appartiennent aux modules. Contacts est le premier pilote indépendant ; aucun
-  module actuel ne doit être supprimé pour prétendre au découplage.
+- Les règles, structures et interfaces métier appartiendront aux futurs paquets.
+  Aucun paquet applicatif ne doit être une dépendance du Core ou du SDK.
 - L’UI et les routes API/BFF deviennent déclaratives/versionnées : pas d’ajout
   spécifique hôte à chaque module. Les anciennes URL restent à préserver.
 
@@ -47,7 +48,7 @@ externe ou module métier obligatoire. Préserver le travail réalisé et les do
 
 Lire [ODA](DOCS/DATA/ODA.md), [ODG](DOCS/DATA/ODG.md),
 [ODP](DOCS/DATA/ODP.md), [ODE](DOCS/DATA/ODE.md), [ODS](DOCS/DATA/ODS.md)
-et [SECURITY](DOCS/SECURITY.md) selon le sujet.
+et [SECURITY](DOCS/PLATFORM/SECURITY.md) selon le sujet.
 ODA est l’interface SDK sans connexion ; ODG valide/résout/orchestre ; ODP est le
 contrat transversal indépendant des moteurs ; ODE exécute sur destination autorisée ;
 ODS est interne à ODG, avec analyse préalable et garde à chaque opération.
@@ -83,14 +84,14 @@ Lire [matrice](DOCS/DATA/COMPATIBILITY.md), [manifestes](DOCS/DATA/MANIFESTS.md)
 - Ressources logiques et affectations persistantes déterministes. Plusieurs
   connexions, y compris même moteur ; une panne ne change jamais la destination.
   Changement de moteur = transfert/validation/basculement explicites.
-- Pilote Contacts : données, audit de réussite et idempotence dans le même lot SQL.
+- Contrat ODP : données, audit de réussite et idempotence dans le même lot SQL.
   Échecs/refus journalisés séparément après rollback. Lots déclaratifs QuickJS,
   aucune transaction métier pendant le code guest arbitraire. Normaliser les effets
   et les valeurs par défaut avant ODS ; permissions métier et champs distincts.
 - Révocation à l’admission : après commit confirmé, aucun nouveau lot sous ancienne
   génération ; les lots déjà admis peuvent finir sous échéance monotone ≤ 5 s.
   Ne pas promettre l’absence de commit après révocation. Lire le
-  [guide DEV](DOCS/DEV_PLATFORM_FIRST.md) avant de changer cache/verrous/temps limites.
+  [guide DEV](DOCS/ARCHIVE/PLATFORM_FIRST/2026-12-03/DEV_PLATFORM_FIRST.md) avant de changer cache/verrous/temps limites.
 - Aucune atomicité distribuée annoncée sans mécanisme démontré. Préserver calculs
   entiers, révisions, idempotence, audit atomique et mouvements compensatoires existants.
 - RAM rechargeable et bornée, jamais seule vérité ; Redis facultatif. Le cache
@@ -98,8 +99,9 @@ Lire [matrice](DOCS/DATA/COMPATIBILITY.md), [manifestes](DOCS/DATA/MANIFESTS.md)
   permissions du pilote exige génération SQL sous barrière à chaque admission ;
   incohérence ou registre indisponible → relecture/refus, jamais TTL seule.
 - Migrations append-only : ne jamais modifier SQL/checksum appliqué. Métier au module,
-  technique au Core. Conserver les historiques globaux existants et préparer adoption
-  vérifiée, pas retrait du catalogue ou rejouage de `0011_business`.
+  technique au Core. Reconnaître les historiques retirés par checksums ; leur SQL archivé ne fait
+  plus partie de l’installation neuve. Ne jamais le rejouer sur une base existante.
+  Aucun effacement de données historiques sans inventaire, sauvegarde et autorisation.
 - Verrous interprocessus, UTC, read-only et cible d’upsert exacte conservés.
   MySQL/MariaDB : `applying` DDL bloque et impose réparation explicite ; aucun
   nettoyage automatique du journal. Compte HTTP sans privilège DDL.
@@ -114,22 +116,18 @@ Composants SDK sans contexte plateforme ni traductions hôtes ; libellés fourni
 l’appelant, règles métier applicatives et serveur. `type="submit"` explicite.
 Un changement d’organisation retire les données précédentes et traite les brouillons.
 
-## Store, périmètre métier et gouvernance
+## Paquets futurs et gouvernance
 
-Lire [STORE](DOCS/STORE.md), [GOVERNANCE](DOCS/GOVERNANCE.md) et, pour le code
-actuel, [PHASE_6](DOCS/PHASE_6.md)/[PHASE_7](DOCS/PHASE_7.md).
-Sources épinglées serveur, Ed25519, empreinte canonique, expiration, checkpoint
-SQL anti-rejeu et revue liée à admin/paquet. Revérifier avant commit, aucun réseau
-ou sandbox dans une transaction SQL. Store lecture seule sans clé privée, jamais
-requis pour permissions/sessions/plugins installés. Aucune racine de confiance ajoutée
-implicitement. Packaging local distinct d’un registre Internet.
+Lire [PACKAGES](DOCS/PLATFORM/PACKAGES.md), [STORE](DOCS/PLATFORM/STORE.md) et
+[GOVERNANCE](DOCS/GOVERNANCE.md). Aucun Store autonome ni application métier ne
+reste livré. Conserver les primitives génériques de confiance : sources épinglées
+serveur, signatures, empreintes, contrôles de version, expiration et anti-rejeu.
+Aucun réseau ni sandbox dans une transaction SQL. Aucun droit, fournisseur ou
+racine de confiance ajouté implicitement par un paquet ou un média embarqué.
 
-Les restrictions métier actuelles France/EUR et émission fiscale bloquée sans
-plateforme agréée restent en vigueur dans leurs modules ; aucune stabilité, paie
-ou certification annoncée. Droits `orkobi.<module>:read/write` distincts de `members:*` ;
-décision RH via `orkobi.hr:approve`. Schémas fermés et organisation serveur conservés.
-Licence définitive, offre commerciale et SaaS non décidés ; pas de LICENSE final
-sans validation supplémentaire, pas d’édition gratuite volontairement dégradée.
+Les anciennes restrictions France/EUR/facturation/RH appartenaient aux applications
+retirées et ne deviennent pas des règles métier du Core. Licence définitive,
+offre commerciale et SaaS non décidés ; pas de LICENSE final sans validation.
 
 ## Vérification, documentation et livraison
 
@@ -143,12 +141,11 @@ présent ou d’un ancien rapport. Les tests à prévoir ne sont pas des tests e
 | SQL/jobs/cache/auth    | `pnpm infra:test`, projet Docker isolé sans base existante                                                                  |
 | Dépôts SQL/portabilité | `pnpm sql:test` en plus de `infra:test`                                                                                     |
 | SDK/plugins/runtime    | `pnpm sdk:test`, `pnpm plugin:build`, `pnpm plugin:validate`, `plugins.integration.mjs` via infrastructure                  |
-| Store/distribution     | `pnpm store:test`, `store.integration.mjs` dans les recettes SQL, contrôles SDK/plugins                                     |
-| Métier                 | `business.integration.mjs` dans les trois recettes SQL                                                                      |
+| Distribution           | Contrôles de confiance des paquets et SDK ; aucun Store autonome livré                                                      |
 | UI                     | Rendu ordinateur/mobile, clavier, FR/EN, clair/sombre et états touchés ; navigateur synthétique distingué de vrais services |
 
-Chrome/Puppeteer sont disponibles ; recette synthétique `tests/browser/phase3-sdk.mjs`
-avec mode Vite, et `PHASE7_BROWSER=true pnpm infra:test` sur la pile PostgreSQL isolée.
+Chrome est disponible ; `CORE_BROWSER=true pnpm infra:test` vérifie le shell avec
+la pile PostgreSQL isolée et Chrome headless, sans API synthétique.
 Conserver les volumes de tests selon les recettes ; ne pas utiliser une base existante.
 Pas de test navigateur requis pour une mission exclusivement documentaire sans UI modifiée.
 Consigner changements/preuves/limites dans DOCS et CHANGELOG. Un document possède
@@ -156,7 +153,7 @@ un contrat ; les autres le référencent. Identifier exigences, propositions/R&D
 existant observé et résultats exécutés ; ne pas falsifier les rapports historiques.
 
 La version produit vient du `package.json` racine, canal `orkobi.channel` sans
-publication. Lire [VERSIONING](DOCS/VERSIONING.md) ; `pnpm version:check` est inclus
+publication. Lire [VERSIONING](DOCS/GUIDES/VERSIONING.md) ; `pnpm version:check` est inclus
 dans `check`. Les manifests privés du workspace actuel restent soumis à son
 alignement ; les futurs modules extraits auront leur propre cycle selon le contrat
 approuvé. Ne pas remplacer globalement versions de plugins, plages, API ou migrations.
@@ -165,7 +162,7 @@ déploiement ou suppression de données sans demande explicite.
 
 ## Précisions issues de la revue critique
 
-- Lire [CRITIQUE_PLATFORM_FIRST](DOCS/CRITIQUE_PLATFORM_FIRST.md) et les décisions
+- Lire [CRITIQUE_PLATFORM_FIRST](DOCS/ARCHIVE/PLATFORM_FIRST/2026-12-03/CRITIQUE_PLATFORM_FIRST.md) et les décisions
   avant de développer une garantie encore ouverte. Le découpage en cinq noms ne
   démontre ni transaction distribuée, ni révocation jusqu’au commit, ni codec universel.
 - Les interdictions `src/`/`dist/` visent les sous-chemins privés d’autres packages ;

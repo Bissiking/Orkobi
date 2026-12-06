@@ -12,7 +12,7 @@ export const organizationPermissions = [
 export type OrganizationPermission = (typeof organizationPermissions)[number];
 
 /** Catalogue officiel des permissions portées par les modules officiels. */
-export const modulePermissions = ['demo:read', 'demo:write'] as const;
+export const modulePermissions = [] as const;
 export type ModulePermission = (typeof modulePermissions)[number];
 
 /** Rôle administrateur prédéfini : permissions plateforme et permissions des modules officiels. */

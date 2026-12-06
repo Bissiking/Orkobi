@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Button, Field, Notice } from '@orkobi/sdk-ui';
-import type { JobSummary, ModuleSummary } from '@orkobi/contracts';
+import { Button, Notice } from '@orkobi/sdk-ui';
+import type { JobSummary } from '@orkobi/contracts';
 import { usePreferences } from '../preferences-context';
 import { usePlatform } from './context';
 import { usePlatformResource } from './hooks';
@@ -17,14 +17,7 @@ export function JobsPage() {
     org ? 'jobs' : null,
     revision,
   );
-  const modules = usePlatformResource<{ modules: ModuleSummary[] }>(
-    org ? 'modules' : null,
-    revision,
-  );
   const refresh = () => setRevision((value) => value + 1);
-  const demo = modules.data?.modules.some((module) => module.id === 'orkobi.demo' && module.active);
-  const canSchedule =
-    demo && org?.permissions.includes('modules:write') && org.permissions.includes('demo:read');
   const statuses = {
     pending: fr ? 'En attente' : 'Pending',
     running: fr ? 'En cours' : 'Running',
@@ -160,45 +153,6 @@ export function JobsPage() {
               </DataTable>
             )}
           </section>
-          {canSchedule && (
-            <section className="platform-panel">
-              <TaskForm
-                title={fr ? 'Vérifier les notes de démonstration' : 'Verify demo notes'}
-                submit={fr ? 'Planifier la tâche' : 'Schedule task'}
-                onSave={async (data) => {
-                  const runAt = String(data.get('runAt') ?? '');
-                  const interval = Number(data.get('intervalSeconds'));
-                  await post('jobs', {
-                    moduleId: 'orkobi.demo',
-                    task: 'verify_notes',
-                    ...(runAt ? { runAt: new Date(runAt).toISOString() } : {}),
-                    ...(interval ? { intervalSeconds: interval } : {}),
-                  });
-                  refresh();
-                }}
-              >
-                <p>
-                  {fr
-                    ? 'Cette tâche vérifie la lecture des notes sans les modifier. Laissez la date vide pour un lancement dès que possible.'
-                    : 'This task verifies note access. Leave the date empty to run as soon as possible.'}
-                </p>
-                <Field
-                  label={fr ? 'Date de début (heure locale)' : 'Start date (local time)'}
-                  name="runAt"
-                  type="datetime-local"
-                  required={false}
-                />
-                <label className="platform-field">
-                  <span>{fr ? 'Répétition' : 'Repeat'}</span>
-                  <select name="intervalSeconds">
-                    <option value="0">{fr ? 'Une seule fois' : 'Once'}</option>
-                    <option value="3600">{fr ? 'Toutes les heures' : 'Every hour'}</option>
-                    <option value="86400">{fr ? 'Tous les jours' : 'Every day'}</option>
-                  </select>
-                </label>
-              </TaskForm>
-            </section>
-          )}
         </>
       )}
     </>

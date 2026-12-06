@@ -1,0 +1,61 @@
+{
+  "formatVersion": 1,
+  "protocol": "odp/1",
+  "moduleId": "test.records",
+  "version": "0.1.0",
+  "name": "ODP contract fixture",
+  "resources": [
+    {
+      "id": "entries",
+      "scope": "organization",
+      "profile": "relational",
+      "fields": {
+        "displayName": {
+          "type": "string",
+          "nullable": false,
+          "maxLength": 200,
+          "maxBytes": 800
+        },
+        "email": {
+          "type": "string",
+          "nullable": true,
+          "maxLength": 254,
+          "maxBytes": 1016
+        },
+        "active": {
+          "type": "boolean",
+          "nullable": false
+        },
+        "priority": {
+          "type": "int32",
+          "nullable": false
+        }
+      },
+      "permissions": {
+        "read": "test.records:read",
+        "insert": "test.records:insert",
+        "update": "test.records:update",
+        "delete": "test.records:delete"
+      },
+      "requirements": [
+        {
+          "capability": "transaction.atomic",
+          "acceptedStates": ["Native", "Translated"]
+        }
+      ]
+    }
+  ],
+  "migrations": [
+    {
+      "version": 1,
+      "resource": "entries",
+      "operation": "createResource"
+    }
+  ],
+  "actions": [
+    {
+      "key": "execute",
+      "timeoutMs": 5000
+    }
+  ]
+}

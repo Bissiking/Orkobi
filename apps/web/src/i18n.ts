@@ -66,18 +66,11 @@ export const fr = {
   resetFilters: 'Réinitialiser les filtres',
   plannedModules: 'modules prévus',
   plannedModule: 'module prévu',
-  contacts: 'Contacts',
-  contactsDescription: 'Retrouvez les personnes et les structures avec lesquelles vous travaillez.',
-  invoices: 'Devis et facturation',
-  invoicesDescription: 'Préparez vos devis et suivez les factures de votre activité.',
-  projects: 'Projets',
-  projectsDescription: 'Organisez le travail et donnez un cadre aux projets de votre équipe.',
-  stocks: 'Stocks',
-  stocksDescription: 'Gardez une vue sur vos produits et leurs mouvements.',
+
   members: 'Membres et cotisations',
-  membersDescription: 'Accompagnez la vie de votre association et les adhésions.',
+
   documents: 'Documents',
-  documentsDescription: 'Rassemblez les documents utiles à votre organisation.',
+
   settingsTitle: 'Un espace à votre mesure.',
   settingsDescription: 'Vos préférences s’appliquent à ce navigateur.',
   appearance: 'Apparence',
@@ -197,18 +190,11 @@ export const en: Messages = {
   resetFilters: 'Reset filters',
   plannedModules: 'planned modules',
   plannedModule: 'planned module',
-  contacts: 'Contacts',
-  contactsDescription: 'Keep track of the people and organizations you work with.',
-  invoices: 'Quotes and invoicing',
-  invoicesDescription: 'Prepare quotes and follow invoices for your business.',
-  projects: 'Projects',
-  projectsDescription: 'Organize work and give your team’s projects a shared structure.',
-  stocks: 'Inventory',
-  stocksDescription: 'Keep a clear view of your products and their movements.',
+
   members: 'Members and dues',
-  membersDescription: 'Support your association’s community and memberships.',
+
   documents: 'Documents',
-  documentsDescription: 'Bring your organization’s useful documents together.',
+
   settingsTitle: 'A workspace that feels like yours.',
   settingsDescription: 'Your preferences apply to this browser.',
   appearance: 'Appearance',

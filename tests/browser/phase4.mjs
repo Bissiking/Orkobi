@@ -11,7 +11,7 @@ import { JsonLogger } from '../../apps/bff/dist/logger.js';
 const require = createRequire(import.meta.url),
   puppeteer = await import(process.env.PUPPETEER_MODULE || 'puppeteer');
 const manifest = JSON.parse(
-  await readFile(new URL('../../examples/plugin-demo/manifest.json', import.meta.url), 'utf8'),
+  await readFile(new URL('.././fixtures/plugin/manifest.json', import.meta.url), 'utf8'),
 );
 const artifactPath = new URL('../../output/plugins/community.cards.json', import.meta.url).pathname;
 const app = await createBffApplication(loadBffConfig({}), new JsonLogger(() => {}));

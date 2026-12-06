@@ -1,6 +1,4 @@
 import { DataPlatformService } from '../data/service.js';
-import { BusinessService } from '../business/service.js';
-import { StoreService } from '../store/service.js';
 import { RuntimeDiagnostics } from '../diagnostics.js';
 import { databaseProfile } from '@orkobi/database';
 import { PluginManager } from '../plugins/manager.js';
@@ -127,8 +125,6 @@ export class PlatformService {
     @Inject(AdvancedIdentityService) private readonly identity: AdvancedIdentityService,
     @Inject(IntegrationAccessService) private readonly integrations: IntegrationAccessService,
     @Inject(JobEngine) private readonly jobs: JobEngine,
-    @Inject(StoreService) private readonly store: StoreService,
-    @Inject(BusinessService) private readonly business: BusinessService,
     @Inject(PluginManager) private readonly plugins: PluginManager,
     @Inject(TechnicalCache) private readonly cache: TechnicalCache,
     @Inject(RuntimeDiagnostics) private readonly diagnostics: RuntimeDiagnostics,
@@ -212,22 +208,6 @@ export class PlatformService {
           request.body,
         ),
       };
-    if (/^admin\/store(?:\/(?:review|install))?$/u.test(path)) {
-      return {
-        data: await this.store.execute(
-          method,
-          path,
-          method === 'POST' ? object(request.body) : {},
-          (operation) =>
-            repository.transaction(async (repo) => {
-              await repo.lockAdministration();
-              const { user } = await this.authenticate(repo, request, method === 'POST');
-              if (!user.platformAdmin) throw new ForbiddenException();
-              return operation(repo, user.id);
-            }),
-        ),
-      };
-    }
     if (method === 'POST' && ['admin/plugins/validate', 'admin/plugins/install'].includes(path)) {
       await repository.transaction(async (repo) => {
         await repo.lockAdministration();
@@ -354,17 +334,6 @@ export class PlatformService {
         }
         if (method === 'GET' && path === 'capabilities')
           return { data: await this.capabilities.status() };
-        if (path === 'business' || path.startsWith('business/'))
-          return {
-            data: await this.business.execute(
-              repo,
-              user.id,
-              session.activeOrganizationId,
-              method,
-              path,
-              method === 'GET' && request.cursor ? { cursor: request.cursor } : body,
-            ),
-          };
         if (method === 'GET' && path === 'modules') {
           const orgId = session.activeOrganizationId;
           if (!orgId) throw new BadRequestException();
@@ -466,8 +435,6 @@ export class PlatformService {
             /^admin\/plugins\/([a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+)\/remove$/u.exec(path);
           if (method === 'POST' && removePlugin)
             return { data: await this.plugins.remove(repo, user.id, removePlugin[1]!, body) };
-          if (method === 'POST' && path === 'admin/business/grants')
-            return { data: await this.business.grant(repo, user.id, body) };
           if (method === 'GET' && path === 'admin/runtime')
             return {
               data: {

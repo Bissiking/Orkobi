@@ -1,5 +1,4 @@
 import { ModulesSection } from './module-directory';
-import { usePreferences } from '../preferences-context';
 import {
   AccountSecurity,
   AdvancedLoginPage,
@@ -14,8 +13,6 @@ import { ArrowRight, Building2, ShieldCheck, UserRound } from 'lucide-react';
 import { modulePermissions, organizationPermissions } from '@orkobi/contracts';
 import type {
   AuditEntry,
-  ModuleEntry,
-  ModuleSummary,
   OrganizationRole,
   OrganizationMembership,
   PlatformOrganization,
@@ -27,16 +24,11 @@ import { confirmContextChange } from './unsaved-changes';
 import { useConfirm } from './confirm-context';
 import { Field, PageHeading, Skeleton, TaskForm, ResourceNotice } from './components';
 import { usePlatformCopy, usePlatformResource } from './hooks';
-import { errorCode, errorMessage } from '../errors';
 import { Button } from '@orkobi/sdk-ui';
 import { Notice } from '@orkobi/sdk-ui';
 import { DataTable, Tabs, Th } from '@orkobi/sdk-ui';
 import type { PlatformCopy } from './copy';
 
-const BusinessGrants = lazy(() =>
-  import('./business-grants').then((module) => ({ default: module.BusinessGrants })),
-);
-const StoreAdmin = lazy(() => import('./store').then((module) => ({ default: module.StoreAdmin })));
 const PluginsAdmin = lazy(() =>
   import('./plugins').then((module) => ({ default: module.PluginsAdmin })),
 );
@@ -420,8 +412,6 @@ const permissionLabels = {
   'audit:read': 'auditRead',
   'modules:read': 'modulesRead',
   'modules:write': 'modulesWrite',
-  'demo:read': 'demoRead',
-  'demo:write': 'demoWrite',
 } as const;
 function RolePanel({
   base,
@@ -603,13 +593,12 @@ export function ProfilePage() {
   );
 }
 export function AdministrationPage() {
-  const { locale } = usePreferences();
   const a = useAdvancedCopy();
   const t = usePlatformCopy(),
     { session } = usePlatform(),
     [params, setParams] = useSearchParams(),
     tab = (params.get('tab') ?? 'users') as
-      'users' | 'organizations' | 'integrations' | 'plugins' | 'business' | 'store' | 'audit';
+      'users' | 'organizations' | 'integrations' | 'plugins' | 'audit';
   if (!session.user?.platformAdmin) return <Notice tone="error">{t.forbidden}</Notice>;
   return (
     <>
@@ -624,8 +613,6 @@ export function AdministrationPage() {
           { key: 'organizations', label: t.organizations },
           { key: 'integrations', label: a.integrations },
           { key: 'plugins', label: 'Extensions' },
-          { key: 'business', label: locale === 'fr' ? 'Modules ERP' : 'Business modules' },
-          { key: 'store', label: 'Store' },
           { key: 'audit', label: t.audit },
         ]}
       />
@@ -634,8 +621,6 @@ export function AdministrationPage() {
         {tab === 'organizations' && <OrganizationsAdmin />}
         {tab === 'integrations' && <IntegrationsAdmin />}
         {tab === 'plugins' && <PluginsAdmin />}
-        {tab === 'business' && <BusinessGrants />}
-        {tab === 'store' && <StoreAdmin />}
         {tab === 'audit' && <AuditPanel path="admin/audit" />}
       </Suspense>
       <p className="list-note">
@@ -894,9 +879,6 @@ function AuditPanel({ path }: { path: string }) {
     'module.disabled': t.moduleDisabledLabel,
     'module.organization_activated': t.moduleOrgActivatedLabel,
     'module.organization_deactivated': t.moduleOrgDeactivatedLabel,
-    'module.orkobi.demo.notes.created': t.noteCreatedLabel,
-    'module.orkobi.demo.notes.updated': t.noteUpdatedLabel,
-    'module.orkobi.demo.notes.deleted': t.noteDeletedLabel,
   };
   return (
     <section className="platform-panel">
@@ -928,153 +910,5 @@ function AuditPanel({ path }: { path: string }) {
         </tbody>
       </DataTable>
     </section>
-  );
-}
-
-export function DemoNotesPage() {
-  const t = usePlatformCopy(),
-    { session, post } = usePlatform(),
-    confirm = useConfirm(),
-    [revision, setRevision] = useState(0),
-    [selected, setSelected] = useState<ModuleEntry | null>(null),
-    [deleting, setDeleting] = useState<string | null>(null),
-    [deleteError, setDeleteError] = useState<false | string>(false);
-  const permissions =
-    session.organizations.find((org) => org.id === session.activeOrganizationId)?.permissions ?? [];
-  const canRead = permissions.includes('demo:read');
-  const canWrite = permissions.includes('demo:write');
-  const modules = usePlatformResource<{ modules: ModuleSummary[] }>(
-    session.activeOrganizationId ? 'modules' : null,
-    revision,
-  );
-  const summary = modules.data?.modules.find((module) => module.id === 'orkobi.demo');
-  const notes = usePlatformResource<{ entries: ModuleEntry[] }>(
-    summary?.active && canRead ? 'modules/orkobi.demo/data/notes' : null,
-    revision,
-  );
-  const update = () => setRevision((value) => value + 1);
-  const deleteNote = async (note: ModuleEntry) => {
-    if (deleting || !(await confirm(t.confirmDeleteNote, { danger: true }))) return;
-    setDeleting(note.id);
-    setDeleteError(false);
-    try {
-      await post(`modules/orkobi.demo/data/notes/${note.id}/delete`, {});
-      if (selected?.id === note.id) setSelected(null);
-      update();
-    } catch (error) {
-      setDeleteError(errorCode(error));
-    } finally {
-      setDeleting(null);
-    }
-  };
-  return (
-    <>
-      <Button variant="text" to="/modules">
-        {t.modulesTitle}
-      </Button>
-      <PageHeading title={t.demoTitle} description={t.demoHelp} />
-      {!session.activeOrganizationId ? (
-        <Notice>{t.selectOrganizationModules}</Notice>
-      ) : !summary && (modules.loading || modules.error) ? (
-        <ResourceNotice loading={modules.loading} error={modules.error} onRetry={update} />
-      ) : !summary?.active ? (
-        <section className="platform-panel">
-          <Notice>{t.demoInactive}</Notice>
-          <Button variant="secondary" to="/modules">
-            {t.modulesTitle}
-          </Button>
-        </section>
-      ) : (
-        <>
-          <ResourceNotice loading={notes.loading} error={notes.error} onRetry={update} />
-          {deleteError && <Notice tone="error">{errorMessage(deleteError, t, 'unknown')}</Notice>}
-          {!canRead && <Notice tone="error">{t.forbidden}</Notice>}
-          {notes.data?.entries.length === 0 && <p>{t.demoNoteEmpty}</p>}
-          {notes.data && notes.data.entries.length > 0 && (
-            <DataTable label={t.demoTitle}>
-              <thead>
-                <tr>
-                  <Th>{t.demoNoteTitle}</Th>
-                  <Th>{t.created}</Th>
-                  <Th>{t.noteUpdated}</Th>
-                  {canWrite && (
-                    <Th>
-                      <span className="sr-only">{t.edit}</span>
-                    </Th>
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {notes.data.entries.map((note) => (
-                  <tr key={note.id}>
-                    <td>{note.values.title}</td>
-                    <td>{new Date(note.createdAt).toLocaleString()}</td>
-                    <td>{new Date(note.updatedAt).toLocaleString()}</td>
-                    {canWrite && (
-                      <td>
-                        <Button
-                          variant="text"
-                          disabled={deleting !== null}
-                          onClick={() => setSelected(note)}
-                        >
-                          {t.edit}
-                        </Button>{' '}
-                        <Button
-                          variant="text"
-                          disabled={deleting !== null}
-                          onClick={() => void deleteNote(note)}
-                        >
-                          {deleting === note.id ? t.saving : t.deleteNote}
-                        </Button>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </DataTable>
-          )}
-          <p>{t.notesLimit}</p>
-          {canWrite && (
-            <TaskForm
-              key={selected?.id ?? 'new'}
-              title={selected ? t.editNote : t.createNote}
-              reset={!selected}
-              onSave={async (data) => {
-                const values = { title: data.get('title'), content: data.get('content') };
-                await post(
-                  selected
-                    ? `modules/orkobi.demo/data/notes/${selected.id}`
-                    : 'modules/orkobi.demo/data/notes',
-                  values,
-                );
-                setSelected(null);
-                update();
-              }}
-            >
-              <Field
-                label={t.demoNoteTitle}
-                name="title"
-                {...(selected ? { value: selected.values.title } : {})}
-              />
-              <label className="platform-field">
-                <span>{t.demoNoteContent}</span>
-                <textarea
-                  name="content"
-                  maxLength={4000}
-                  rows={4}
-                  defaultValue={selected?.values.content ?? ''}
-                />
-                <small>{t.demoNoteContentHelp}</small>
-              </label>
-              {selected && (
-                <Button variant="text" type="button" onClick={() => setSelected(null)}>
-                  {t.cancel}
-                </Button>
-              )}
-            </TaskForm>
-          )}
-        </>
-      )}
-    </>
   );
 }

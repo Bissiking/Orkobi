@@ -1,8 +1,8 @@
 # ODS — Orkobi Data Shield
 
-> État DEV : un sous-ensemble `odp/1` existe désormais pour Contacts/PostgreSQL ;
-> voir le [guide d’implémentation](../DEV_PLATFORM_FIRST.md). Les statuts
-> `draft-1` ci-dessous concernent la cible complète, pas l’absence de ce pilote.
+> **6 décembre 2026 : Core sans application.** Les anciens pilotes et modules métier
+> ont été retirés. Voir le [Core courant](../PLATFORM/CORE.md) et les paquets futurs ;
+> les contrats généraux ci-dessous ne promettent pas une application embarquée.
 
 Statut : sécurité cible non implémentée, proposition `draft-1`. ODS est privilégié
 comme composant interne à ODG. **Tout ce qui n’est pas explicitement autorisé est interdit.**
@@ -80,7 +80,7 @@ Le cache technique actuel n’est jamais utilisé pour réutiliser un `allow`.
 La cible autorise l’étude de snapshots RAM de permissions seulement si une révision
 courante est prouvée avant opération ; sinon relire la source persistante ou refuser.
 Une TTL seule, une notification Redis ou un plan validé hier ne prouve pas cette
-actualité. Voir [CONNECTIONS](CONNECTIONS.md) et [sécurité](../SECURITY.md).
+actualité. Voir [CONNECTIONS](CONNECTIONS.md) et [sécurité](../PLATFORM/SECURITY.md).
 
 ## Acceptation
 

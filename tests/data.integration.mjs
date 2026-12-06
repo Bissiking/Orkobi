@@ -21,15 +21,21 @@ const { fetch, structuredClone } = globalThis;
 assert.match(process.env.DB_NAME ?? '', /^orkobi_verify_[a-z0-9]+$/u);
 const password = 'A long secret passphrase 2026!';
 const manifest = JSON.parse(
-  await readFile(new URL('../examples/contacts/manifest.json', import.meta.url), 'utf8'),
+  await readFile(new URL('./fixtures/data-module/manifest.json', import.meta.url), 'utf8'),
 );
+const compiler = createRequire(new URL('../package.json', import.meta.url))('typescript');
 const artifact = {
   manifest,
-  code: await readFile(new URL('../examples/contacts/dist/plugin.js', import.meta.url), 'utf8'),
+  code: compiler.transpileModule(
+    await readFile(new URL('./fixtures/data-module/plugin.ts', import.meta.url), 'utf8'),
+    {
+      compilerOptions: { target: compiler.ScriptTarget.ES2022, module: compiler.ModuleKind.ESNext },
+    },
+  ).outputText,
 };
 
 test(
-  'Platform First: independent Contacts, HTTP/QuickJS/ODA/ODG/ODS/ODE and SQL persistence',
+  'Platform First: independent ODP fixture, HTTP/QuickJS/ODA/ODG/ODS/ODE and SQL persistence',
   { timeout: 120000 },
   async (t) => {
     const logs = [],
@@ -96,10 +102,10 @@ test(
     }
     const fixture = new FixturePool(loadDatabaseConfig(process.env, true));
     t.after(() => fixture.end());
-    const adminEmail = `contacts.operator.${randomBytes(4).toString('hex')}@example.org`;
+    const adminEmail = `data.operator.${randomBytes(4).toString('hex')}@example.org`;
     await fixture.query(
       'INSERT INTO orkobi_core.users(id,email,name,password_hash,platform_admin) VALUES($1,$2,$3,$4,$5)',
-      [randomUUID(), adminEmail, 'Contacts test operator', await hashPassword(password), true],
+      [randomUUID(), adminEmail, 'ODP fixture test operator', await hashPassword(password), true],
     );
     const admin = client(),
       owner = client(),
@@ -129,23 +135,23 @@ test(
     });
     const ownerId = (
       await admin.call('admin/users', {
-        name: 'Contacts owner',
-        email: 'contacts.owner@example.org',
+        name: 'ODP fixture owner',
+        email: 'data.owner@example.org',
         password,
         platformAdmin: false,
       })
     ).id;
     const otherId = (
       await admin.call('admin/users', {
-        name: 'Contacts other',
-        email: 'contacts.other@example.org',
+        name: 'ODP fixture other',
+        email: 'data.other@example.org',
         password,
         platformAdmin: false,
       })
     ).id;
     const org = (
       await admin.call('admin/organizations', {
-        name: 'Contacts A',
+        name: 'Data A',
         ownerId,
         kind: 'business',
         locale: 'fr',
@@ -154,16 +160,16 @@ test(
     ).id;
     const orgB = (
       await admin.call('admin/organizations', {
-        name: 'Contacts B',
+        name: 'Data B',
         ownerId: otherId,
         kind: 'association',
         locale: 'fr',
         timezone: 'Europe/Paris',
       })
     ).id;
-    await owner.call('login', { email: 'contacts.owner@example.org', password });
+    await owner.call('login', { email: 'data.owner@example.org', password });
     await owner.call(`organizations/${org}/select`, {});
-    await other.call('login', { email: 'contacts.other@example.org', password });
+    await other.call('login', { email: 'data.other@example.org', password });
     await other.call(`organizations/${orgB}/select`, {});
     const role = (await admin.call(`admin/organizations/${org}/roles`)).find(
       (r) => r.builtin === 'admin',
@@ -183,17 +189,17 @@ test(
         moduleId: manifest.moduleId,
         organizationId,
         roleId,
-        resources: [{ resource: 'contacts', operations, readFields, writeFields }],
+        resources: [{ resource: 'entries', operations, readFields, writeFields }],
       });
     const invoke = (user, batch, index = 0) =>
-      user.call('data/orkobi.contacts/actions/execute', { batch }, 200, index);
+      user.call('data/test.records/actions/execute', { batch }, 200, index);
     const read = (select = ['displayName', 'email', 'active', 'priority']) => ({
       protocol: ODP_VERSION,
-      operations: [{ operation: 'read', resource: 'contacts', select, limit: 50 }],
+      operations: [{ operation: 'read', resource: 'entries', select, limit: 50 }],
     });
     const insert = (
       values = {
-        displayName: 'Premier contact',
+        displayName: 'Premier record',
         email: 'first@example.org',
         active: true,
         priority: 1,
@@ -202,9 +208,9 @@ test(
     ) => ({
       protocol: ODP_VERSION,
       idempotencyKey: randomUUID(),
-      operations: [{ operation: 'insert', resource: 'contacts', id, values }],
+      operations: [{ operation: 'insert', resource: 'entries', id, values }],
     });
-    let digest, binding, contactId;
+    let digest, binding, recordId;
     await t.test(
       'independent package review/install is closed, admin-only, immutable and initially inactive',
       async () => {
@@ -295,7 +301,7 @@ test(
         await grant();
         // The historical administrator flow must still handle roles carrying ODP rights.
         await admin.call(`admin/organizations/${org}/members`, {
-          email: 'contacts.owner@example.org',
+          email: 'data.owner@example.org',
           roleId: role,
           active: true,
         });
@@ -305,13 +311,13 @@ test(
       'CRUD via real QuickJS ODA with organization scope and optimistic revisions',
       async () => {
         const batch = insert();
-        contactId = batch.operations[0].id;
+        recordId = batch.operations[0].id;
         const result = await invoke(owner, batch);
         assert.equal(result.ok, true);
         assert.equal(result.value.results[0].revision, 1);
         const rows = (await invoke(owner, read())).value.results[0].rows;
         assert.equal(rows.length, 1);
-        assert.equal(rows[0].values.displayName, 'Premier contact');
+        assert.equal(rows[0].values.displayName, 'Premier record');
         assert.ok(
           !(
             'email' in (await invoke(owner, read(['displayName']))).value.results[0].rows[0].values
@@ -323,8 +329,8 @@ test(
           operations: [
             {
               operation: 'update',
-              resource: 'contacts',
-              id: contactId,
+              resource: 'entries',
+              id: recordId,
               expectedRevision: 1,
               values: { priority: 2 },
             },
@@ -348,7 +354,7 @@ test(
               protocol: ODP_VERSION,
               idempotencyKey: randomUUID(),
               operations: [
-                { operation: 'delete', resource: 'contacts', id: contactId, expectedRevision: 2 },
+                { operation: 'delete', resource: 'entries', id: recordId, expectedRevision: 2 },
               ],
             })
           ).error.code,
@@ -388,7 +394,7 @@ test(
         batch.idempotencyKey = key;
         batch.operations.push({
           operation: 'update',
-          resource: 'contacts',
+          resource: 'entries',
           id: randomUUID(),
           expectedRevision: 1,
           values: { priority: 9 },
@@ -495,7 +501,7 @@ test(
       'idempotence serializes concurrent requests and rejects key/content mismatch',
       async () => {
         const batch = insert({
-          displayName: 'Idempotent contact',
+          displayName: 'Idempotent record',
           email: null,
           active: true,
           priority: 0,
@@ -541,7 +547,7 @@ test(
           await lock.query('BEGIN');
           await lock.query(
             `SELECT id FROM orkobi_resources.${binding.physical_name} WHERE organization_id=$1 AND id=$2 FOR UPDATE`,
-            [org, contactId],
+            [org, recordId],
           );
           pending = invoke(owner, {
             protocol: ODP_VERSION,
@@ -549,8 +555,8 @@ test(
             operations: [
               {
                 operation: 'update',
-                resource: 'contacts',
-                id: contactId,
+                resource: 'entries',
+                id: recordId,
                 expectedRevision: 2,
                 values: { priority: 3 },
               },
@@ -591,7 +597,7 @@ test(
         await lock.query('BEGIN');
         await lock.query(
           `SELECT id FROM orkobi_resources.${binding.physical_name} WHERE organization_id=$1 AND id=$2 FOR UPDATE`,
-          [org, contactId],
+          [org, recordId],
         );
         const start = performance.now(),
           result = await invoke(owner, {
@@ -600,8 +606,8 @@ test(
             operations: [
               {
                 operation: 'update',
-                resource: 'contacts',
-                id: contactId,
+                resource: 'entries',
+                id: recordId,
                 expectedRevision: 3,
                 values: { priority: 9 },
               },
@@ -656,7 +662,7 @@ test(
       'recreated Core/BFF instances reload modules, bindings and data from SQL',
       async () => {
         const marker = insert({
-          displayName: 'Durable contact',
+          displayName: 'Durable record',
           email: 'persistent@example.org',
           active: true,
           priority: 1,
@@ -701,7 +707,7 @@ test(
           organizationId: org,
           roleId: role,
           resources: [
-            { resource: 'contacts', operations: ['insert'], readFields: [], writeFields: fields },
+            { resource: 'entries', operations: ['insert'], readFields: [], writeFields: fields },
           ],
         });
         const batch = insert();
@@ -726,12 +732,7 @@ test(
     await t.test('legacy packaging cannot reuse an installed ODP module identity', async () => {
       const legacy = {
         manifest: JSON.parse(
-          (
-            await readFile(
-              new URL('../examples/plugin-demo/manifest.json', import.meta.url),
-              'utf8',
-            )
-          )
+          (await readFile(new URL('./fixtures/plugin/manifest.json', import.meta.url), 'utf8'))
             .replaceAll('community.cards', 'test.outcome')
             .replaceAll('community_cards', 'test_outcome'),
         ),

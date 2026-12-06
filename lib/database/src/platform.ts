@@ -1,5 +1,4 @@
 import { DataControlRepository } from './data.js';
-import { BusinessRepository } from './business.js';
 import type { PluginArtifact, ModuleEntry, StoreOrigin } from '@orkobi/contracts';
 import { randomUUID } from 'node:crypto';
 import type { SqlPool as Pool, SqlClient as PoolClient } from './connection.js';
@@ -76,10 +75,6 @@ export interface StoredIntegrationToken {
 
 /** Requêtes privées au Core. Aucune identité reçue de ce dépôt ne vaut autorisation. */
 export class PlatformTransaction {
-  business() {
-    return new BusinessRepository(this.client);
-  }
-
   /** Métadonnées bornées du registre, sans charger le code des paquets du Store. */
   async storeModules() {
     return (
@@ -184,7 +179,7 @@ export class PlatformTransaction {
   > {
     return (
       await this.client.query<StoredPlugin>(
-        'SELECT id,artifact,digest,installed,installed_at::text AS "installedAt" FROM orkobi_core.plugins ORDER BY id LIMIT 100',
+        'SELECT p.id,p.artifact,p.digest,p.installed,p.installed_at::text AS "installedAt" FROM orkobi_core.plugins p JOIN orkobi_core.modules m ON m.id=p.id WHERE NOT m.retired ORDER BY p.id LIMIT 100',
       )
     ).rows;
   }
@@ -817,23 +812,29 @@ export class PlatformTransaction {
       [orgId, userId, roleId, active],
     );
   }
+  async isModuleRetired(id: string): Promise<boolean> {
+    return !!(
+      await this.client.query('SELECT id FROM orkobi_core.modules WHERE id=$1 AND retired', [id])
+    ).rows[0];
+  }
   async modules(): Promise<StoredModule[]> {
     return (
       await this.client.query<StoredModule>(
-        `SELECT ${moduleColumns} FROM orkobi_core.modules ORDER BY id`,
+        `SELECT ${moduleColumns} FROM orkobi_core.modules WHERE NOT retired ORDER BY id`,
       )
     ).rows;
   }
   async module(id: string): Promise<StoredModule | undefined> {
     return (
       await this.client.query<StoredModule>(
-        `SELECT ${moduleColumns} FROM orkobi_core.modules WHERE id=$1 FOR SHARE`,
+        `SELECT ${moduleColumns} FROM orkobi_core.modules WHERE id=$1 AND NOT retired FOR SHARE`,
         [id],
       )
     ).rows[0];
   }
   /** Upsert du manifeste ; l'état d'activation plateforme existant est conservé. */
   async registerModule(id: string, version: string, name: string, manifest: ModuleManifest) {
+    if (await this.isModuleRetired(id)) throw new Error('Retired module.');
     await this.client.query(
       `INSERT INTO orkobi_core.modules (id,version,name,manifest) VALUES ($1,$2,$3,$4)
       ON CONFLICT (id) DO UPDATE SET version=EXCLUDED.version,name=EXCLUDED.name,manifest=EXCLUDED.manifest,updated_at=now()
